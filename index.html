@@ -6,7 +6,7 @@
     <title>Abhirup Bora | ArcSphere Studios</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
 
         :root {
             --bg-color: #09090b;
@@ -15,6 +15,8 @@
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --accent: #38bdf8;
+            --accent-2: #818cf8;
+            --accent-3: #22d3ee;
             --accent-glow: rgba(56, 189, 248, 0.35);
             --premium: #fbbf24;
         }
@@ -27,6 +29,10 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
             background-color: #09090b;
             background-image: linear-gradient(rgba(9, 9, 11, 0.7), rgba(9, 9, 11, 0.85)), url('https://wallpapercave.com/wp/wp12769216.png');
@@ -35,7 +41,7 @@
             background-attachment: fixed;
             color: var(--text-main);
             min-height: 100vh;
-            overflow-x: hidden;
+            overflow-x: clip;
         }
 
         /* GENERAL LIQUID GLASS UTILITY */
@@ -48,9 +54,86 @@
             box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
         }
 
+        /* AMBIENT CONSTELLATION CANVAS (BELOW-THE-FOLD ON HOME) */
+        #constellation-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        /* OVERDRIVE AURORA OVERLAY (EASTER EGG) */
+        #overdrive-aurora {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            opacity: 0;
+            background:
+                radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.26), transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.24), transparent 55%),
+                radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.14), transparent 60%);
+            mix-blend-mode: screen;
+            transition: opacity 0.55s ease;
+        }
+
+        body.overdrive-active #overdrive-aurora {
+            opacity: 1;
+            animation: auroraPulse 2.4s ease-in-out infinite;
+        }
+
+        body.overdrive-active .glass,
+        body.overdrive-active .media-card {
+            box-shadow: 0 0 28px rgba(56, 189, 248, 0.35), inset 0 0 14px rgba(129, 140, 248, 0.18);
+        }
+
+        @keyframes auroraPulse {
+            0%, 100% { filter: hue-rotate(0deg) brightness(1); }
+            50% { filter: hue-rotate(28deg) brightness(1.25); }
+        }
+
+        /* OVERDRIVE TOAST */
+        #overdrive-toast {
+            position: fixed;
+            top: 22px;
+            left: 50%;
+            transform: translate(-50%, -140%);
+            z-index: 1500;
+            padding: 12px 22px;
+            border-radius: 999px;
+            background: rgba(9, 13, 24, 0.86);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(56, 189, 248, 0.65);
+            box-shadow: 0 10px 35px rgba(56, 189, 248, 0.35);
+            color: #e0f2fe;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            pointer-events: none;
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+            opacity: 0;
+            white-space: nowrap;
+        }
+
+        #overdrive-toast.show {
+            transform: translate(-50%, 0);
+            opacity: 1;
+        }
+
         /* PAGE ROUTING */
         .page {
             display: none;
+            position: relative;
+            z-index: 5;
             padding: 20px 20px 140px 20px;
             max-width: 600px;
             margin: 0 auto;
@@ -58,6 +141,19 @@
         }
 
         .page.active { display: block; }
+
+        /* Home expands below-the-fold to full-bleed while keeping above-the-fold strictly 600px */
+        #home.page {
+            max-width: none;
+            padding: 0;
+        }
+
+        .home-above-fold {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px 20px 30px 20px;
+            position: relative;
+        }
 
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(15px); }
@@ -205,9 +301,7 @@
             box-shadow: 0 6px 22px rgba(56, 189, 248, 0.28);
         }
 
-        .stat-bubble i {
-            font-size: 19px;
-        }
+        .stat-bubble i { font-size: 19px; }
 
         .stat-bubble.yt-bubble i {
             color: #ff4d4d;
@@ -226,17 +320,8 @@
             text-align: left;
         }
 
-        .stat-count {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--text-main);
-        }
-
-        .stat-platform {
-            font-size: 11px;
-            font-weight: 400;
-            color: var(--text-muted);
-        }
+        .stat-count { font-size: 13px; font-weight: 700; color: var(--text-main); }
+        .stat-platform { font-size: 11px; font-weight: 400; color: var(--text-muted); }
 
         .six-grid {
             display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px;
@@ -260,9 +345,7 @@
         .mini-dock a:hover { color: var(--accent); }
 
         /* FEATURED SECTION (HOME) */
-        .featured-section {
-            margin-top: 6px;
-        }
+        .featured-section { margin-top: 6px; }
 
         .section-divider {
             display: flex;
@@ -372,8 +455,40 @@
             transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .media-card:hover img {
-            transform: scale(1.05);
+        /* Proportion-safe card framing for featured posters / collages */
+        .media-card.fit-safe {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .media-card .card-blur-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: blur(18px) brightness(0.38) saturate(1.15);
+            transform: scale(1.12);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .media-card.fit-safe img.card-fg-img {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .media-card:hover img:not(.card-blur-bg) {
+            transform: scale(1.045);
+        }
+
+        /* Guitar grid balanced framing */
+        #guitar .media-card img {
+            object-position: center 18%;
         }
 
         /* Fallback backdrop when an image isn't uploaded yet */
@@ -495,9 +610,7 @@
             transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
 
-        .cert-ring:last-child {
-            margin-bottom: 0;
-        }
+        .cert-ring:last-child { margin-bottom: 0; }
 
         .cert-ring::before {
             content: '';
@@ -543,32 +656,11 @@
             transition: background 0.25s ease, color 0.25s ease;
         }
 
-        .cert-ring:hover .cert-btn {
-            background: rgba(18, 24, 40, 0.82);
-        }
-
-        .cert-btn-left {
-            display: inline-flex;
-            align-items: center;
-            gap: 11px;
-        }
-
-        .cert-btn-left i {
-            color: var(--accent);
-            font-size: 16px;
-        }
-
-        .cert-arrow {
-            font-size: 13px;
-            color: var(--accent);
-            opacity: 0.85;
-            transition: transform 0.25s ease, opacity 0.25s ease;
-        }
-
-        .cert-ring:hover .cert-arrow {
-            transform: translate(2px, -2px);
-            opacity: 1;
-        }
+        .cert-ring:hover .cert-btn { background: rgba(18, 24, 40, 0.82); }
+        .cert-btn-left { display: inline-flex; align-items: center; gap: 11px; }
+        .cert-btn-left i { color: var(--accent); font-size: 16px; }
+        .cert-arrow { font-size: 13px; color: var(--accent); opacity: 0.85; transition: transform 0.25s ease, opacity 0.25s ease; }
+        .cert-ring:hover .cert-arrow { transform: translate(2px, -2px); opacity: 1; }
 
         /* EXPLORE INSPIRATION GRID */
         .inspiration-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; text-align: center; margin-top: 20px; }
@@ -594,7 +686,7 @@
             background: transparent; border: none; color: rgba(255,255,255,0.5); font-size: 22px;
             width: 52px; height: 52px; border-radius: 50%;
             display: flex; justify-content: center; align-items: center;
-            cursor: pointer; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer; transition: all 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
         .dock-btn.active {
             color: #ffffff; transform: scale(1.15); text-shadow: 0 0 15px rgba(255,255,255,0.6);
@@ -602,12 +694,13 @@
             border: 1px solid rgba(255, 255, 255, 0.2);
             box-shadow: 0 4px 12px rgba(0,0,0,0.2), inset 0 0 10px rgba(255,255,255,0.05);
         }
-        .dock-btn:hover { color: white; transform: scale(1.1); }
+        .dock-btn:hover { color: white; transform: scale(1.14) translateY(-2px); }
+        .dock-btn:active { transform: scale(0.92); }
 
         /* SEARCH OVERLAY POPUP */
         #search-overlay {
             position: fixed; top: 0; left: 0; width: 100vw; height: auto; max-height: 80vh;
-            background: rgba(9, 9, 11, 0.7); backdrop-filter: blur(30px) saturate(150%);
+            background: rgba(9, 9, 11, 0.78); backdrop-filter: blur(30px) saturate(150%);
             -webkit-backdrop-filter: blur(30px) saturate(150%);
             z-index: 2000; padding: 40px 20px 20px 20px;
             border-bottom: 1px solid rgba(255,255,255,0.15); border-radius: 0 0 30px 30px;
@@ -615,7 +708,8 @@
             overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.5);
         }
         #search-overlay.active-search { transform: translateY(0); }
-        .search-container { position: relative; margin-bottom: 20px; }
+        .search-container { position: relative; margin-bottom: 20px; max-width: 600px; margin-left: auto; margin-right: auto; }
+        #global-search-results { max-width: 600px; margin: 0 auto; }
         .search-input {
             width: 100%; padding: 18px 20px 18px 50px; border-radius: 30px;
             background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
@@ -653,34 +747,44 @@
             outline: none;
         }
 
-        /* STORIES, PROJECTS & VIDEO DETAIL PAGES */
+        /* ADAPTIVE, ORIENTATION-SAFE DETAIL HERO MEDIA FRAME */
         .story-hero-wrap {
             position: relative;
             width: 100%;
-            height: 240px;
+            min-height: 210px;
+            max-height: 520px;
             border-radius: 20px;
             overflow: hidden;
             margin-bottom: 20px;
             border: 1.5px solid rgba(56, 189, 248, 0.55);
-            box-shadow: 0 0 22px rgba(56, 189, 248, 0.22);
-            background: radial-gradient(circle at center, rgba(56, 189, 248, 0.14), rgba(9, 13, 24, 0.94));
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
+            background: radial-gradient(circle at center, rgba(56, 189, 248, 0.14), rgba(9, 13, 24, 0.96));
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
 
-        .story-hero-wrap.poster-hero {
-            height: 310px;
-        }
-
-        .story-hero {
+        .story-hero-blur {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
-            display: block;
-            position: relative;
-            z-index: 1;
+            filter: blur(22px) brightness(0.35) saturate(1.15);
+            transform: scale(1.12);
+            z-index: 0;
+            pointer-events: none;
         }
 
-        .story-hero.contain-img {
+        .story-hero {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: auto;
+            max-height: 520px;
             object-fit: contain;
+            display: block;
+            margin: 0 auto;
         }
 
         .story-text { color: var(--text-muted); line-height: 1.8; margin-bottom: 25px; font-size: 15px; text-align: justify; }
@@ -710,9 +814,1145 @@
             color: #09090b;
             box-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
         }
+
+        /* =================================================================
+           BELOW-THE-FOLD SCROLL-DRIVEN EXPERIENCE (SCROLLTIDE PREMIUM)
+           ================================================================= */
+
+        /* Subtle Hairline Scroll Progress Rail (Right Edge, Home Only) */
+        .scroll-rail {
+            position: fixed;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 900;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s ease;
+        }
+
+        .scroll-rail.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .rail-track {
+            position: absolute;
+            right: 4px;
+            top: 4px;
+            bottom: 4px;
+            width: 2px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .rail-fill {
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(180deg, #38bdf8, #818cf8, #22d3ee);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+            border-radius: 4px;
+        }
+
+        .rail-node {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 2px 0;
+        }
+
+        .rail-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            background: rgba(9, 13, 24, 0.76);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            padding: 3px 8px;
+            border-radius: 999px;
+            opacity: 0;
+            transform: translateX(6px);
+            transition: opacity 0.25s ease, transform 0.25s ease, color 0.25s ease;
+        }
+
+        .rail-node:hover .rail-label,
+        .rail-node.active .rail-label {
+            opacity: 1;
+            transform: translateX(0);
+            color: #7dd3fc;
+        }
+
+        .rail-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(148, 163, 184, 0.4);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .rail-node.active .rail-dot {
+            background: #38bdf8;
+            transform: scale(1.25);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.9);
+        }
+
+        /* Subtle Top Scroll Progress Hairline (Mobile & Desktop) */
+        .top-scroll-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2.5px;
+            width: 0%;
+            z-index: 950;
+            background: linear-gradient(90deg, #38bdf8, #818cf8, #22d3ee);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+        }
+        .top-scroll-bar.visible { opacity: 1; }
+
+        /* Scrolltide World Container */
+        .scrolltide-world {
+            position: relative;
+            width: 100%;
+            margin-top: 26px;
+        }
+
+        /* Gentle threshold separator below Featured */
+        .st-threshold-cue {
+            max-width: 600px;
+            margin: 0 auto 22px auto;
+            padding: 0 20px;
+            text-align: center;
+            color: rgba(148, 163, 184, 0.65);
+            font-size: 11px;
+            letter-spacing: 2.2px;
+            text-transform: uppercase;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .st-threshold-cue i {
+            font-size: 12px;
+            color: var(--accent);
+            animation: softBounce 2.2s ease-in-out infinite;
+        }
+
+        @keyframes softBounce {
+            0%, 100% { transform: translateY(0); opacity: 0.55; }
+            50% { transform: translateY(5px); opacity: 1; }
+        }
+
+        /* 1. DEPARTURE / DISCIPLINE TICKER (LAST TRAIN + OSCILLA) */
+        .st-ticker-section {
+            width: 100%;
+            border-top: 1px solid rgba(56, 189, 248, 0.22);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+            background: linear-gradient(180deg, rgba(9, 13, 24, 0.72), rgba(9, 9, 11, 0.88));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 18px 0 22px 0;
+            overflow: hidden;
+        }
+
+        .st-telemetry-bar {
+            max-width: 1180px;
+            margin: 0 auto 14px auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.6px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .telemetry-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #22d3ee;
+            box-shadow: 0 0 10px #22d3ee;
+            animation: pulseDot 1.8s ease-in-out infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.8); }
+        }
+
+        .live-clock-readout {
+            color: #e0f2fe;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 1.8px;
+        }
+
+        .st-marquee-viewport {
+            width: 100%;
+            overflow: hidden;
+            mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+        }
+
+        .st-marquee-track {
+            display: flex;
+            width: max-content;
+            gap: 28px;
+            animation: marqueeScroll 28s linear infinite;
+            will-change: transform;
+        }
+
+        .st-marquee-track:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes marqueeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .ticker-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: clamp(18px, 2.8vw, 28px);
+            font-weight: 800;
+            letter-spacing: 2.2px;
+            text-transform: uppercase;
+            color: rgba(248, 250, 252, 0.9);
+            white-space: nowrap;
+        }
+
+        .ticker-item span.flap-chip {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #7dd3fc;
+        }
+
+        .ticker-sep {
+            color: var(--accent);
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        /* SECTION HEADER STYLE FOR BELOW-THE-FOLD */
+        .st-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2.2px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .st-heading {
+            font-size: clamp(26px, 4.5vw, 44px);
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #f8fafc 20%, #7dd3fc 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .st-subcopy {
+            color: var(--text-muted);
+            font-size: 14.5px;
+            line-height: 1.65;
+            max-width: 540px;
+        }
+
+        /* 2. 3D DEPTH SHOWCASE TUNNEL / PERSPECTIVE DECK (THE ROTUNDA) */
+        .rotunda-track {
+            position: relative;
+            height: 260vh;
+            width: 100%;
+        }
+
+        .rotunda-sticky {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            padding: 24px 16px 95px 16px;
+        }
+
+        .rotunda-header {
+            text-align: center;
+            margin-bottom: 22px;
+            z-index: 10;
+            padding: 0 16px;
+        }
+
+        .rotunda-stage {
+            position: relative;
+            width: 100%;
+            max-width: 1100px;
+            height: clamp(320px, 52vh, 430px);
+            perspective: 1200px;
+            transform-style: preserve-3d;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .rotunda-card {
+            position: absolute;
+            width: clamp(210px, 28vw, 275px);
+            aspect-ratio: 3 / 4;
+            border-radius: 22px;
+            overflow: hidden;
+            cursor: pointer;
+            background: rgba(11, 15, 28, 0.94);
+            border: 1.5px solid rgba(56, 189, 248, 0.35);
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+            will-change: transform, opacity;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+            user-select: none;
+        }
+
+        .rotunda-card.is-active {
+            border-color: rgba(56, 189, 248, 0.95);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 34px rgba(56, 189, 248, 0.35);
+        }
+
+        .rotunda-card .rc-blur {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: blur(18px) brightness(0.35);
+            transform: scale(1.12);
+            z-index: 0;
+        }
+
+        .rotunda-card .rc-img {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .rotunda-card.contain-poster .rc-img {
+            object-fit: contain;
+        }
+
+        .rotunda-card .rc-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            background: linear-gradient(to top, rgba(4, 7, 14, 0.96) 0%, rgba(4, 7, 14, 0.55) 36%, transparent 72%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 18px 16px;
+        }
+
+        .rc-tag {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 3;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(9, 13, 24, 0.78);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #7dd3fc;
+        }
+
+        .rc-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: #f8fafc;
+            line-height: 1.2;
+        }
+
+        .rc-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .rotunda-controls {
+            margin-top: 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            z-index: 10;
+        }
+
+        .rotunda-counter {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #7dd3fc;
+            font-variant-numeric: tabular-nums;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .rotunda-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* 3. STICKY PINNED CENTERPIECE & EXPLODED HARDWARE LAYERS (VESPER + OSCILLA) */
+        .vesper-track {
+            position: relative;
+            height: 270vh;
+            width: 100%;
+        }
+
+        .vesper-sticky {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 20px 100px 20px;
+            overflow: hidden;
+        }
+
+        .vesper-layout {
+            width: 100%;
+            max-width: 1060px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 36px;
+            align-items: center;
+        }
+
+        .vesper-copy {
+            z-index: 5;
+        }
+
+        .vesper-phase-label {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #22d3ee;
+            background: rgba(34, 211, 238, 0.1);
+            border: 1px solid rgba(34, 211, 238, 0.35);
+        }
+
+        .vesper-layer-list {
+            margin-top: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .vesper-pill-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 13px;
+            color: var(--text-muted);
+            transition: border-color 0.3s ease, background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+        }
+
+        .vesper-pill-row.lit {
+            background: rgba(56, 189, 248, 0.1);
+            border-color: rgba(56, 189, 248, 0.55);
+            color: #f8fafc;
+            transform: translateX(4px);
+        }
+
+        .vesper-pill-row span:last-child {
+            font-size: 11px;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .vesper-stage {
+            position: relative;
+            height: 380px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1100px;
+        }
+
+        .vesper-orb-glow {
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.32), rgba(129, 140, 248, 0.12) 55%, transparent 72%);
+            filter: blur(24px);
+            pointer-events: none;
+        }
+
+        .vesper-stack {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .vesper-layer {
+            position: absolute;
+            inset: 0;
+            border-radius: 26px;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.82), rgba(9, 13, 24, 0.65));
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(56, 189, 248, 0.52);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(56, 189, 248, 0.14);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 18px;
+            will-change: transform, opacity;
+            backface-visibility: visible;
+        }
+
+        .vl-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: #7dd3fc;
+        }
+
+        .vl-top i { font-size: 18px; color: var(--accent); }
+
+        .vl-grid-lines {
+            flex: 1;
+            margin: 10px 0;
+            border-radius: 12px;
+            border: 1px dashed rgba(56, 189, 248, 0.25);
+            background-image:
+                linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+            background-size: 18px 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(224, 242, 254, 0.8);
+            text-align: center;
+            padding: 8px;
+        }
+
+        .vl-name {
+            font-size: 15px;
+            font-weight: 800;
+            color: #f8fafc;
+        }
+
+        .vl-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* 4. ALTERNATING STORY CHAPTERS WITH PARALLAX DEPTH */
+        .chapters-wrapper {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 60px 24px 40px 24px;
+        }
+
+        .chapters-intro {
+            text-align: center;
+            margin-bottom: 56px;
+        }
+
+        .chapters-intro .st-subcopy {
+            margin: 12px auto 0 auto;
+        }
+
+        .chapter-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 44px;
+            align-items: center;
+            margin-bottom: 84px;
+            opacity: 0.25;
+            transform: translateY(28px);
+            transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
+        }
+
+        .chapter-row.in-view {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .chapter-row.reverse .chapter-text {
+            order: 2;
+        }
+
+        .chapter-row.reverse .chapter-visual {
+            order: 1;
+        }
+
+        .chapter-num {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chapter-num::after {
+            content: '';
+            height: 1px;
+            width: 44px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+        }
+
+        .chapter-title {
+            font-size: clamp(24px, 3.6vw, 34px);
+            font-weight: 800;
+            color: #f8fafc;
+            margin-bottom: 12px;
+            line-height: 1.15;
+        }
+
+        .chapter-desc {
+            color: var(--text-muted);
+            font-size: 15px;
+            line-height: 1.75;
+            margin-bottom: 20px;
+        }
+
+        .chapter-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 22px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            color: #e0f2fe;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+        }
+
+        .chapter-cta:hover {
+            background: var(--accent);
+            color: #09090b;
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.45);
+        }
+
+        .chapter-visual {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1.5px solid rgba(56, 189, 248, 0.4);
+            background: rgba(11, 15, 28, 0.8);
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+            aspect-ratio: 16 / 11;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chapter-visual img.cv-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 22%;
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .chapter-visual:hover img.cv-bg {
+            transform: scale(1.05);
+        }
+
+        .cv-hud {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(4, 7, 14, 0.88) 0%, rgba(4, 7, 14, 0.2) 55%, rgba(4, 7, 14, 0.35) 100%);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .cv-hud-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: #7dd3fc;
+        }
+
+        .cv-chip {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(9, 13, 24, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+        }
+
+        /* Interactive Guitar Audio Equalizer Bar */
+        .eq-widget {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            border-radius: 16px;
+            background: rgba(9, 13, 24, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            cursor: pointer;
+            pointer-events: auto;
+            align-self: flex-start;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .eq-widget:hover {
+            border-color: #38bdf8;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.3);
+        }
+
+        .eq-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 20px;
+        }
+
+        .eq-bars span {
+            width: 3px;
+            height: 6px;
+            border-radius: 3px;
+            background: linear-gradient(180deg, #22d3ee, #818cf8);
+            transition: height 0.25s ease;
+        }
+
+        .eq-widget.playing .eq-bars span {
+            animation: eqBounce 0.9s ease-in-out infinite alternate;
+        }
+        .eq-widget.playing .eq-bars span:nth-child(2) { animation-delay: 0.14s; animation-duration: 0.72s; }
+        .eq-widget.playing .eq-bars span:nth-child(3) { animation-delay: 0.28s; animation-duration: 0.85s; }
+        .eq-widget.playing .eq-bars span:nth-child(4) { animation-delay: 0.08s; animation-duration: 0.65s; }
+        .eq-widget.playing .eq-bars span:nth-child(5) { animation-delay: 0.22s; animation-duration: 0.95s; }
+        .eq-widget.playing .eq-bars span:nth-child(6) { animation-delay: 0.35s; animation-duration: 0.76s; }
+
+        @keyframes eqBounce {
+            0% { height: 4px; }
+            100% { height: 20px; }
+        }
+
+        .eq-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #e0f2fe;
+        }
+
+        /* Stories Interactive Layered Paper Stack (The Long Light) */
+        .stories-stack-stage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 11;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+            overflow: visible;
+        }
+
+        .story-folio {
+            position: absolute;
+            width: 56%;
+            max-width: 245px;
+            aspect-ratio: 3 / 4;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1.5px solid rgba(56, 189, 248, 0.55);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+            cursor: pointer;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.3s ease;
+            background: #090d18;
+        }
+
+        .story-folio img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .story-folio .folio-shade {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(4, 7, 14, 0.95) 0%, transparent 55%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 14px;
+        }
+
+        .story-folio.folio-back {
+            transform: translateX(-24%) translateY(8px) rotate(-8deg) scale(0.92);
+            z-index: 1;
+            opacity: 0.88;
+        }
+
+        .story-folio.folio-front {
+            transform: translateX(18%) translateY(-6px) rotate(6deg);
+            z-index: 2;
+        }
+
+        .stories-stack-stage:hover .story-folio.folio-back {
+            transform: translateX(-38%) translateY(2px) rotate(-13deg) scale(0.97);
+            opacity: 1;
+        }
+
+        .stories-stack-stage:hover .story-folio.folio-front {
+            transform: translateX(30%) translateY(-10px) rotate(10deg) scale(1.02);
+        }
+
+        .story-folio:hover {
+            z-index: 4 !important;
+            border-color: #38bdf8;
+            box-shadow: 0 24px 55px rgba(56, 189, 248, 0.35);
+        }
+
+        /* 5. FINAL LAUNCH / COLLAB CARD & FOOTER */
+        .st-finale {
+            max-width: 960px;
+            margin: 10px auto 0 auto;
+            padding: 20px 20px 165px 20px;
+        }
+
+        .finale-card {
+            position: relative;
+            padding: 36px 28px;
+            border-radius: 28px;
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.72), rgba(9, 13, 24, 0.88));
+            backdrop-filter: blur(26px);
+            -webkit-backdrop-filter: blur(26px);
+            border: 1.5px solid rgba(56, 189, 248, 0.4);
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55), 0 0 36px rgba(56, 189, 248, 0.14);
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 32px;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .finale-orb-dock {
+            width: 112px;
+            height: 112px;
+            border-radius: 28px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at 35% 30%, rgba(56, 189, 248, 0.25), rgba(9, 13, 24, 0.92));
+            border: 1.5px solid rgba(56, 189, 248, 0.55);
+            box-shadow: 0 0 28px rgba(56, 189, 248, 0.25);
+        }
+
+        .finale-orb-ring {
+            position: absolute;
+            inset: 14px;
+            border-radius: 50%;
+            border: 2px dashed rgba(56, 189, 248, 0.6);
+            animation: spinRing 10s linear infinite;
+        }
+
+        .finale-orb-dock i {
+            font-size: 32px;
+            color: #7dd3fc;
+            text-shadow: 0 0 18px rgba(56, 189, 248, 0.8);
+        }
+
+        .finale-actions {
+            margin-top: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        /* Interactive Press & Hold to Launch Button */
+        .hold-launch-btn {
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 24px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(56, 189, 248, 0.75);
+            background: rgba(56, 189, 248, 0.12);
+            color: #f8fafc;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: transform 0.2s ease, box-shadow 0.25s ease;
+        }
+
+        .hold-launch-btn:hover {
+            box-shadow: 0 0 26px rgba(56, 189, 248, 0.42);
+        }
+
+        .hold-launch-btn.charging {
+            transform: scale(0.97);
+            box-shadow: 0 0 34px rgba(56, 189, 248, 0.65);
+        }
+
+        .hold-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 0%;
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.5), rgba(129, 140, 248, 0.72));
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .hold-launch-btn > span,
+        .hold-launch-btn > i {
+            position: relative;
+            z-index: 1;
+        }
+
+        .finale-pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 18px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text-main);
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+        }
+
+        .finale-pill-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(56, 189, 248, 0.55);
+            transform: translateY(-2px);
+        }
+
+        .st-footer {
+            margin-top: 34px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .arcsphere-emblem {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            color: #e0f2fe;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+        }
+
+        .arcsphere-emblem:hover {
+            border-color: #38bdf8;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .st-footer-meta {
+            font-size: 11.5px;
+            color: rgba(148, 163, 184, 0.65);
+        }
+
+        /* RESPONSIVE TUNING (390px MOBILE -> 1440px DESKTOP) */
+        @media (max-width: 820px) {
+            .scroll-rail { display: none; }
+
+            .vesper-track { height: 220vh; }
+            .vesper-layout {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                text-align: center;
+            }
+            .vesper-stage { height: 260px; }
+            .vesper-stack { width: 190px; height: 190px; }
+            .vesper-layer { padding: 14px; border-radius: 20px; }
+            .vesper-layer-list { display: none; }
+
+            .chapter-row,
+            .chapter-row.reverse {
+                grid-template-columns: 1fr;
+                gap: 22px;
+                margin-bottom: 58px;
+            }
+            .chapter-row.reverse .chapter-text { order: 1; }
+            .chapter-row.reverse .chapter-visual { order: 2; }
+
+            .finale-card {
+                grid-template-columns: 1fr;
+                text-align: center;
+                padding: 28px 20px;
+                gap: 20px;
+            }
+            .finale-orb-dock { margin: 0 auto; width: 92px; height: 92px; }
+            .finale-actions { justify-content: center; }
+
+            .rotunda-track { height: 220vh; }
+            .rotunda-stage { height: 330px; }
+            .rotunda-card { width: 200px; }
+        }
+
+        @media (max-width: 440px) {
+            .st-telemetry-bar { justify-content: center; }
+            .rotunda-card { width: 184px; }
+            .stories-stack-stage { aspect-ratio: 4 / 3; }
+            .story-folio { width: 52%; }
+        }
+
+        /* REDUCED MOTION ACCESSIBILITY */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+            #constellation-canvas { display: none !important; }
+            .rotunda-track, .vesper-track { height: auto !important; }
+            .rotunda-sticky, .vesper-sticky { position: relative !important; height: auto !important; padding: 48px 20px !important; }
+            .chapter-row { opacity: 1 !important; transform: none !important; }
+        }
     </style>
 </head>
 <body>
+
+    <!-- AMBIENT CONSTELLATION CANVAS & OVERDRIVE LAYERS -->
+    <canvas id="constellation-canvas" aria-hidden="true"></canvas>
+    <div id="overdrive-aurora" aria-hidden="true"></div>
+    <div id="overdrive-toast" role="status" aria-live="polite">
+        <i class="fa-solid fa-bolt"></i> <span>ArcSphere Overdrive Engaged</span>
+    </div>
+
+    <!-- TOP SCROLL PROGRESS BAR (HOME ONLY) -->
+    <div id="top-scroll-bar" class="top-scroll-bar" aria-hidden="true"></div>
+
+    <!-- RIGHT-EDGE CHAPTER PROGRESS RAIL (HOME ONLY, DESKTOP) -->
+    <aside id="scroll-rail" class="scroll-rail" aria-label="Scroll sections">
+        <div class="rail-track"><div id="rail-fill" class="rail-fill"></div></div>
+        <button class="rail-node active" data-target="st-ticker" onclick="scrollToSection('st-ticker')">
+            <span class="rail-label">01 Pulse</span><span class="rail-dot"></span>
+        </button>
+        <button class="rail-node" data-target="st-rotunda" onclick="scrollToSection('st-rotunda')">
+            <span class="rail-label">02 Deck</span><span class="rail-dot"></span>
+        </button>
+        <button class="rail-node" data-target="st-vesper" onclick="scrollToSection('st-vesper')">
+            <span class="rail-label">03 Core</span><span class="rail-dot"></span>
+        </button>
+        <button class="rail-node" data-target="st-chapters" onclick="scrollToSection('st-chapters')">
+            <span class="rail-label">04 Worlds</span><span class="rail-dot"></span>
+        </button>
+        <button class="rail-node" data-target="st-finale" onclick="scrollToSection('st-finale')">
+            <span class="rail-label">05 Connect</span><span class="rail-dot"></span>
+        </button>
+    </aside>
 
     <!-- SEARCH BAR OVERLAY (Liquid Glass Dropdown) -->
     <div id="search-overlay">
@@ -749,102 +1989,522 @@
 
     <!-- 1. MAIN HOME PAGE -->
     <div id="home" class="page active">
-        <div style="text-align: center;">
-            <!-- Animated Glowing Nitro-Style Avatar Ring -->
-            <div class="avatar-ring-wrap">
-                <div class="avatar-ring-inner">
-                    <img src="Profile.jpeg" alt="Abhirup" class="profile-pic" onerror="this.src='https://ui-avatars.com/api/?name=Abhirup+Bora&background=38bdf8&color=fff'">
+        <!-- ABOVE-THE-FOLD: PRESERVED IDENTICAL MINIMAL DESIGN -->
+        <div class="home-above-fold">
+            <div style="text-align: center;">
+                <!-- Animated Glowing Nitro-Style Avatar Ring -->
+                <div class="avatar-ring-wrap">
+                    <div class="avatar-ring-inner">
+                        <img src="Profile.jpeg" alt="Abhirup" class="profile-pic" onerror="this.src='https://ui-avatars.com/api/?name=Abhirup+Bora&background=38bdf8&color=fff'">
+                    </div>
+                </div>
+                <h1 style="font-size: 28px; font-weight: 800;">Abhirup Bora</h1>
+            </div>
+            <p class="home-quote">"Every Human Who Doesn't Harm Others and Spreads Love is beautiful to Me"</p>
+
+            <!-- Social Stat Bubbles -->
+            <div class="social-stats-row">
+                <a href="https://www.youtube.com/@SleepyLimee" target="_blank" class="stat-bubble yt-bubble">
+                    <i class="fa-brands fa-youtube"></i>
+                    <div class="stat-text">
+                        <span class="stat-count">100+ Subscribers</span>
+                        <span class="stat-platform">YouTube</span>
+                    </div>
+                </a>
+                <a href="https://www.instagram.com/abhirupbora__/" target="_blank" class="stat-bubble ig-bubble">
+                    <i class="fa-brands fa-instagram"></i>
+                    <div class="stat-text">
+                        <span class="stat-count">900+ Followers</span>
+                        <span class="stat-platform">Instagram</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- 6 Category Grid (Vlogs) -->
+            <div class="six-grid">
+                <div class="glass grid-card" onclick="navigate('guitar')"><i class="fa-solid fa-guitar"></i><p>Guitar</p></div>
+                <div class="glass grid-card" onclick="navigate('tech')"><i class="fa-solid fa-microchip"></i><p>Technology</p></div>
+                <div class="glass grid-card" onclick="navigate('editing')"><i class="fa-solid fa-pen-nib"></i><p>Editing</p></div>
+                <div class="glass grid-card" onclick="navigate('vlogs')"><i class="fa-solid fa-video"></i><p>Vlogs</p></div>
+                <div class="glass grid-card" onclick="navigate('gaming')"><i class="fa-solid fa-gamepad"></i><p>Gaming</p></div>
+                <div class="glass grid-card" onclick="navigate('stories-main')"><i class="fa-solid fa-book-open"></i><p>Story</p></div>
+            </div>
+
+            <!-- Split Docks -->
+            <div class="split-docks-container">
+                <div class="glass mini-dock">
+                    <a href="https://www.youtube.com/@abhirup_bora" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+                    <a href="https://github.com/abhirupbora" target="_blank"><i class="fa-brands fa-github"></i></a>
+                    <a href="https://www.linkedin.com/in/abhirupbora" target="_blank"><i class="fa-brands fa-linkedin"></i></a>
+                </div>
+                <div class="glass mini-dock">
+                    <a href="https://www.instagram.com/abhirupbora__/" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://discord.gg/VQb7g8Hhns" target="_blank"><i class="fa-brands fa-discord"></i></a>
+                    <a href="https://open.spotify.com/user/tm0a33dxj3y5bjobwbcqxuoiq?si=1623d6948cc043af" target="_blank"><i class="fa-brands fa-spotify"></i></a>
                 </div>
             </div>
-            <h1 style="font-size: 28px; font-weight: 800;">Abhirup Bora</h1>
-        </div>
-        <p class="home-quote">"Every Human Who Doesn't Harm Others and Spreads Love is beautiful to Me"</p>
 
-        <!-- Social Stat Bubbles -->
-        <div class="social-stats-row">
-            <a href="https://www.youtube.com/@SleepyLimee" target="_blank" class="stat-bubble yt-bubble">
-                <i class="fa-brands fa-youtube"></i>
-                <div class="stat-text">
-                    <span class="stat-count">100+ Subscribers</span>
-                    <span class="stat-platform">YouTube</span>
+            <!-- FEATURED SECTION -->
+            <div class="featured-section">
+                <div class="section-divider">
+                    <span class="section-divider-line"></span>
+                    <span class="section-divider-label"><i class="fa-solid fa-star"></i> Featured</span>
+                    <span class="section-divider-line"></span>
                 </div>
-            </a>
-            <a href="https://www.instagram.com/abhirupbora__/" target="_blank" class="stat-bubble ig-bubble">
-                <i class="fa-brands fa-instagram"></i>
-                <div class="stat-text">
-                    <span class="stat-count">900+ Followers</span>
-                    <span class="stat-platform">Instagram</span>
+
+                <div class="vid-grid">
+                    <!-- Featured 1: AirDisplay32 (Proportion-Safe) -->
+                    <div class="media-card portrait fit-safe" onclick="navigate('featured-airdisplay32')">
+                        <span class="card-badge">Tech • Short</span>
+                        <span class="card-play-dot"><i class="fa-solid fa-play"></i></span>
+                        <img src="AirDisplay32.png" alt="" class="card-blur-bg" aria-hidden="true">
+                        <img src="AirDisplay32.png" alt="AirDisplay32 DIY Wireless Monitor" class="card-fg-img">
+                        <div class="card-shade">
+                            <div class="card-title">AirDisplay32</div>
+                            <div class="card-sub">Portable Wireless Monitor</div>
+                        </div>
+                    </div>
+
+                    <!-- Featured 2: Devodaru Chorus (Proportion-Safe + Devodaru.png -> Devodaru.jpg -> fallback) -->
+                    <div class="media-card portrait fit-safe" onclick="navigate('featured-devodaru')">
+                        <span class="card-badge">Live • Music</span>
+                        <span class="card-play-dot"><i class="fa-solid fa-play"></i></span>
+                        <div class="card-fallback-art">
+                            <i class="fa-solid fa-music"></i>
+                            <span style="font-size:11px; letter-spacing:1.2px; text-transform:uppercase; opacity:0.8;">Cotton University</span>
+                        </div>
+                        <img src="Devodaru.png" alt="" class="card-blur-bg" aria-hidden="true" onerror="handleDevodaruFallback(this)">
+                        <img src="Devodaru.png" alt="Devodaru Chorus Cotton University" class="card-fg-img has-fallback" onerror="handleDevodaruFallback(this)">
+                        <div class="card-shade">
+                            <div class="card-title">Devodaru Chorus</div>
+                            <div class="card-sub">Cotton University</div>
+                        </div>
+                    </div>
                 </div>
-            </a>
-        </div>
-
-        <!-- 6 Category Grid (Flute replaced with Vlogs) -->
-        <div class="six-grid">
-            <div class="glass grid-card" onclick="navigate('guitar')"><i class="fa-solid fa-guitar"></i><p>Guitar</p></div>
-            <div class="glass grid-card" onclick="navigate('tech')"><i class="fa-solid fa-microchip"></i><p>Technology</p></div>
-            <div class="glass grid-card" onclick="navigate('editing')"><i class="fa-solid fa-pen-nib"></i><p>Editing</p></div>
-            <div class="glass grid-card" onclick="navigate('vlogs')"><i class="fa-solid fa-video"></i><p>Vlogs</p></div>
-            <div class="glass grid-card" onclick="navigate('gaming')"><i class="fa-solid fa-gamepad"></i><p>Gaming</p></div>
-            <div class="glass grid-card" onclick="navigate('stories-main')"><i class="fa-solid fa-book-open"></i><p>Story</p></div>
-        </div>
-
-        <!-- Split Docks -->
-        <div class="split-docks-container">
-            <div class="glass mini-dock">
-                <a href="https://www.youtube.com/@abhirup_bora" target="_blank"><i class="fa-brands fa-youtube"></i></a>
-                <a href="https://github.com/abhirupbora" target="_blank"><i class="fa-brands fa-github"></i></a>
-                <a href="https://www.linkedin.com/in/abhirupbora" target="_blank"><i class="fa-brands fa-linkedin"></i></a>
-            </div>
-            <div class="glass mini-dock">
-                <a href="https://www.instagram.com/abhirupbora__/" target="_blank"><i class="fa-brands fa-instagram"></i></a>
-                <a href="https://discord.gg/VQb7g8Hhns" target="_blank"><i class="fa-brands fa-discord"></i></a>
-                <a href="https://open.spotify.com/user/tm0a33dxj3y5bjobwbcqxuoiq?si=1623d6948cc043af" target="_blank"><i class="fa-brands fa-spotify"></i></a>
             </div>
         </div>
 
-        <!-- FEATURED SECTION -->
-        <div class="featured-section">
-            <div class="section-divider">
-                <span class="section-divider-line"></span>
-                <span class="section-divider-label"><i class="fa-solid fa-star"></i> Featured</span>
-                <span class="section-divider-line"></span>
+        <!-- ===============================================================
+             BELOW-THE-FOLD SCROLL-DRIVEN EXPERIENCE (SCROLLTIDE INSPIRED)
+             =============================================================== -->
+        <div id="scrolltide-experience" class="scrolltide-world">
+
+            <div class="st-threshold-cue">
+                <span>Scroll to enter ArcSphere</span>
+                <i class="fa-solid fa-chevron-down"></i>
             </div>
 
-            <div class="vid-grid">
-                <!-- Featured 1: AirDisplay32 -->
-                <div class="media-card portrait" onclick="navigate('featured-airdisplay32')">
-                    <span class="card-badge">Tech • Short</span>
-                    <span class="card-play-dot"><i class="fa-solid fa-play"></i></span>
-                    <img src="AirDisplay32.png" alt="AirDisplay32 DIY Wireless Monitor">
-                    <div class="card-shade">
-                        <div class="card-title">AirDisplay32</div>
-                        <div class="card-sub">Portable Wireless Monitor</div>
+            <!-- 1. DEPARTURE / DISCIPLINE TICKER + LIVE CLOCK -->
+            <section id="st-ticker" class="st-ticker-section" aria-label="Disciplines and live telemetry">
+                <div class="st-telemetry-bar">
+                    <div class="telemetry-pill">
+                        <span class="live-dot"></span>
+                        <span>ArcSphere Studios</span>
+                    </div>
+                    <div class="telemetry-pill">
+                        <i class="fa-solid fa-location-dot" style="color:var(--accent);"></i>
+                        <span>Assam, India • 26.14° N, 91.73° E</span>
+                    </div>
+                    <div class="telemetry-pill">
+                        <i class="fa-regular fa-clock" style="color:var(--accent);"></i>
+                        <span id="live-local-clock" class="live-clock-readout">--:--:--</span>
                     </div>
                 </div>
 
-                <!-- Featured 2: Devodaru Chorus -->
-                <div class="media-card portrait" onclick="navigate('featured-devodaru')">
-                    <span class="card-badge">Live • Music</span>
-                    <span class="card-play-dot"><i class="fa-solid fa-play"></i></span>
-                    <div class="card-fallback-art">
-                        <i class="fa-solid fa-music"></i>
-                        <span style="font-size:11px; letter-spacing:1.2px; text-transform:uppercase; opacity:0.8;">Cotton University</span>
-                    </div>
-                    <img src="Devodaru.png" alt="Devodaru Chorus Cotton University" class="has-fallback" onerror="this.style.display='none'">
-                    <div class="card-shade">
-                        <div class="card-title">Devodaru Chorus</div>
-                        <div class="card-sub">Cotton University</div>
+                <div class="st-marquee-viewport">
+                    <div class="st-marquee-track" id="st-marquee-track">
+                        <!-- Set A -->
+                        <div class="ticker-item"><span class="flap-chip">01</span> Guitar <span class="ticker-sep">✦</span></div>
+                        <div class="ticker-item"><span class="flap-chip">02</span> ESP32 Hardware <span class="ticker-sep">✦</span></div>
+                        <div class="ticker-item"><span class="flap-chip">03</span> Video Editing <span class="ticker-sep">✦</span></div>
+                        <div class="ticker-item"><span class="flap-chip">04</span> Vlogs <span class="ticker-sep">✦</span></div>
+                        <div class="ticker-item"><span class="flap-chip">05</span> Gaming <span class="ticker-sep">✦</span></div>
+                        <div class="ticker-item"><span class="flap-chip">06</span> Sci-Fi Stories <span class="ticker-sep">✦</span></div>
+                        <div class="ticker-item"><span class="flap-chip">IN</span> Assam, India <span class="ticker-sep">✦</span></div>
+                        <!-- Set B (seamless loop) -->
+                        <div class="ticker-item"><span class="flap-chip">01</span> Guitar <span class="ticker-sep">✦</span></div>
+                        <div class="ticker-item"><span class="flap-chip">02</span> ESP32 Hardware <span class="ticker-sep">✦</span></div>
+                        <div class="ticker-item"><span class="flap-chip">03</span> Video Editing <span class="ticker-sep">✦</span></div>
+                        <div class="ticker-item"><span class="flap-chip">04</span> Vlogs <span class="ticker-sep">✦</span></div>
+                        <div class="ticker-item"><span class="flap-chip">05</span> Gaming <span class="ticker-sep">✦</span></div>
+                        <div class="ticker-item"><span class="flap-chip">06</span> Sci-Fi Stories <span class="ticker-sep">✦</span></div>
+                        <div class="ticker-item"><span class="flap-chip">IN</span> Assam, India <span class="ticker-sep">✦</span></div>
                     </div>
                 </div>
-            </div>
+            </section>
+
+            <!-- 2. 3D DEPTH SHOWCASE TUNNEL / PERSPECTIVE DECK (THE ROTUNDA) -->
+            <section id="st-rotunda" class="rotunda-track" aria-label="3D Showcase Deck">
+                <div class="rotunda-sticky">
+                    <div class="rotunda-header">
+                        <div class="st-eyebrow"><i class="fa-solid fa-cube"></i> 02 / Perspective Archive</div>
+                        <h2 class="st-heading">Selected Works in Depth</h2>
+                    </div>
+
+                    <div class="rotunda-stage" id="rotunda-stage">
+                        <div class="rotunda-card contain-poster" data-route="featured-airdisplay32">
+                            <span class="rc-tag">Tech • Featured</span>
+                            <img src="AirDisplay32.png" alt="" class="rc-blur" aria-hidden="true">
+                            <img src="AirDisplay32.png" alt="AirDisplay32" class="rc-img">
+                            <div class="rc-overlay">
+                                <div class="rc-title">AirDisplay32</div>
+                                <div class="rc-sub">Portable Wireless Monitor</div>
+                            </div>
+                        </div>
+
+                        <div class="rotunda-card contain-poster" data-route="featured-devodaru">
+                            <span class="rc-tag">Live • Music</span>
+                            <img src="Devodaru.png" alt="" class="rc-blur" aria-hidden="true" onerror="handleDevodaruFallback(this)">
+                            <img src="Devodaru.png" alt="Devodaru Chorus" class="rc-img" onerror="handleDevodaruFallback(this)">
+                            <div class="rc-overlay">
+                                <div class="rc-title">Devodaru Chorus</div>
+                                <div class="rc-sub">Cotton University</div>
+                            </div>
+                        </div>
+
+                        <div class="rotunda-card" data-route="project-dotmatrix">
+                            <span class="rc-tag">ESP32 • Arcade</span>
+                            <img src="DotMatrix.jpeg" alt="" class="rc-blur" aria-hidden="true">
+                            <img src="DotMatrix.jpeg" alt="DOT Matrix Console" class="rc-img">
+                            <div class="rc-overlay">
+                                <div class="rc-title">DOT Matrix Console</div>
+                                <div class="rc-sub">Open-Source Retro Gaming</div>
+                            </div>
+                        </div>
+
+                        <div class="rotunda-card" data-route="project-midi">
+                            <span class="rc-tag">Hardware Mod</span>
+                            <img src="MIDI.jpg" alt="" class="rc-blur" aria-hidden="true">
+                            <img src="MIDI.jpg" alt="Casio SA-21 MIDI" class="rc-img">
+                            <div class="rc-overlay">
+                                <div class="rc-title">Casio SA-21 MIDI</div>
+                                <div class="rc-sub">Vintage Keyboard to USB MIDI</div>
+                            </div>
+                        </div>
+
+                        <div class="rotunda-card" data-route="edit-uppermoons">
+                            <span class="rc-tag">Anime Edit</span>
+                            <img src="https://i.ytimg.com/vi/_4ZVHTsBukM/hqdefault.jpg" alt="" class="rc-blur" aria-hidden="true">
+                            <img src="https://i.ytimg.com/vi/_4ZVHTsBukM/hqdefault.jpg" alt="Upper Moons Edit" class="rc-img">
+                            <div class="rc-overlay">
+                                <div class="rc-title">Upper Moons Edit</div>
+                                <div class="rc-sub">Demon Slayer • Twixtor</div>
+                            </div>
+                        </div>
+
+                        <div class="rotunda-card" data-route="vlog-diwali">
+                            <span class="rc-tag">Vlog #02</span>
+                            <img src="https://i.ytimg.com/vi/jfmpMw9Et-E/hqdefault.jpg" alt="" class="rc-blur" aria-hidden="true">
+                            <img src="https://i.ytimg.com/vi/jfmpMw9Et-E/hqdefault.jpg" alt="Ghost Hunting on Diwali" class="rc-img">
+                            <div class="rc-overlay">
+                                <div class="rc-title">Ghost Hunting on Diwali</div>
+                                <div class="rc-sub">Late-Night Adventure Vlog</div>
+                            </div>
+                        </div>
+
+                        <div class="rotunda-card" data-route="vlog-nature">
+                            <span class="rc-tag">Vlog #01</span>
+                            <img src="Nature.jpg" alt="" class="rc-blur" aria-hidden="true">
+                            <img src="Nature.jpg" alt="The Home of Nature" class="rc-img">
+                            <div class="rc-overlay">
+                                <div class="rc-title">The Home of Nature</div>
+                                <div class="rc-sub">Scenic Travel Montage</div>
+                            </div>
+                        </div>
+
+                        <div class="rotunda-card" data-route="story-omongol">
+                            <span class="rc-tag">Fiction</span>
+                            <img src="Omongol.jpg" alt="" class="rc-blur" aria-hidden="true">
+                            <img src="Omongol.jpg" alt="The Rise of Omongol" class="rc-img">
+                            <div class="rc-overlay">
+                                <div class="rc-title">The Rise of Omongol</div>
+                                <div class="rc-sub">Supernatural • Romance</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rotunda-controls">
+                        <span id="rotunda-counter" class="rotunda-counter">01 / 08</span>
+                        <span class="rotunda-hint">Scroll to sweep • Click any card to open</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. STICKY PINNED CENTERPIECE & EXPLODED HARDWARE LAYERS (VESPER + OSCILLA) -->
+            <section id="st-vesper" class="vesper-track" aria-label="ArcSphere Architecture">
+                <div class="vesper-sticky">
+                    <div class="vesper-layout">
+                        <div class="vesper-copy">
+                            <div class="st-eyebrow"><i class="fa-solid fa-layer-group"></i> 03 / Exploded Schematic</div>
+                            <h2 class="st-heading">Inside the ArcSphere Core</h2>
+                            <p class="st-subcopy" style="margin-top: 12px;">
+                                Four creative disciplines engineered into one unified studio. Scroll to separate the stack along the Z-axis and inspect each layer before it reassembles.
+                            </p>
+                            <span id="vesper-phase-label" class="vesper-phase-label">Phase 01 • Sealed Core</span>
+
+                            <div class="vesper-layer-list" id="vesper-layer-list">
+                                <div class="vesper-pill-row lit" data-layer="0"><span>01 • Hardware / ESP32</span><span>C++ • ST7789 • MIDI</span></div>
+                                <div class="vesper-pill-row" data-layer="1"><span>02 • Music / Trinity Grade 1</span><span>Guitar • Live Stage</span></div>
+                                <div class="vesper-pill-row" data-layer="2"><span>03 • Editing / Storytelling</span><span>AMVs • Vlogs • Motion</span></div>
+                                <div class="vesper-pill-row" data-layer="3"><span>04 • Fiction / Sci-Fi Worlds</span><span>Omongol • Fate or Faith</span></div>
+                            </div>
+                        </div>
+
+                        <div class="vesper-stage">
+                            <div class="vesper-orb-glow"></div>
+                            <div class="vesper-stack" id="vesper-stack">
+                                <div class="vesper-layer" data-index="0">
+                                    <div class="vl-top"><span>LAYER 01</span><i class="fa-solid fa-microchip"></i></div>
+                                    <div class="vl-grid-lines">ESP32 • ST7789 • USB MIDI • IoT</div>
+                                    <div>
+                                        <div class="vl-name">Hardware / ESP32</div>
+                                        <div class="vl-meta">Embedded Systems &amp; Circuits</div>
+                                    </div>
+                                </div>
+                                <div class="vesper-layer" data-index="1">
+                                    <div class="vl-top"><span>LAYER 02</span><i class="fa-solid fa-guitar"></i></div>
+                                    <div class="vl-grid-lines">TRINITY GRADE 1 • DEVODARU CHORUS</div>
+                                    <div>
+                                        <div class="vl-name">Music &amp; Acoustics</div>
+                                        <div class="vl-meta">Solo Covers &amp; Live Stage</div>
+                                    </div>
+                                </div>
+                                <div class="vesper-layer" data-index="2">
+                                    <div class="vl-top"><span>LAYER 03</span><i class="fa-solid fa-scissors"></i></div>
+                                    <div class="vl-grid-lines">TIMECODE • TWIXTOR • VLOGS</div>
+                                    <div>
+                                        <div class="vl-name">Visual Storytelling</div>
+                                        <div class="vl-meta">Anime Edits &amp; Real-World Vlogs</div>
+                                    </div>
+                                </div>
+                                <div class="vesper-layer" data-index="3">
+                                    <div class="vl-top"><span>LAYER 04</span><i class="fa-solid fa-book-open"></i></div>
+                                    <div class="vl-grid-lines">SCI-FI • ROMANCE • STORYTIME</div>
+                                    <div>
+                                        <div class="vl-name">Fiction &amp; Worlds</div>
+                                        <div class="vl-meta">Original Written Narratives</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. ALTERNATING STORY CHAPTERS WITH PARALLAX DEPTH -->
+            <section id="st-chapters" class="chapters-wrapper" aria-label="Six Creative Disciplines">
+                <div class="chapters-intro">
+                    <div class="st-eyebrow"><i class="fa-solid fa-compass"></i> 04 / The Six Worlds</div>
+                    <h2 class="st-heading">Every Craft, One Frequency</h2>
+                    <p class="st-subcopy">
+                        Explore the six pillars behind ArcSphere Studios — from soldering microcontrollers and performing on stage to cutting cinematic edits and writing sci-fi worlds.
+                    </p>
+                </div>
+
+                <!-- Chapter 1: Guitar (Left text, Right visual + Interactive Audio Equalizer) -->
+                <article class="chapter-row" data-chapter>
+                    <div class="chapter-text">
+                        <div class="chapter-num">Chapter 01 • Sound</div>
+                        <h3 class="chapter-title">Acoustic Strings &amp; Stage Resonance</h3>
+                        <p class="chapter-desc">
+                            Trinity College London Grade 1 certified guitarist and live performer with Cotton University's Devodaru Chorus. Blending Assamese classics, timeless tributes, and warm acoustic fingerstyle.
+                        </p>
+                        <button class="chapter-cta magnetic-btn" onclick="navigate('guitar')">
+                            <span>Explore Guitar</span> <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                    <div class="chapter-visual">
+                        <img src="Protidine.jpeg" alt="Guitar Showcase" class="cv-bg">
+                        <div class="cv-hud">
+                            <div class="cv-hud-top">
+                                <span class="cv-chip">TRINITY GRADE 1</span>
+                                <span class="cv-chip">LIVE ACOUSTIC</span>
+                            </div>
+                            <button type="button" class="eq-widget playing" id="guitar-eq-toggle" onclick="toggleEqualizer(this)" aria-pressed="true">
+                                <div class="eq-bars" aria-hidden="true">
+                                    <span></span><span></span><span></span><span></span><span></span><span></span>
+                                </div>
+                                <span class="eq-label">Resonance Active</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Chapter 2: Technology (Right text, Left visual) -->
+                <article class="chapter-row reverse" data-chapter>
+                    <div class="chapter-text">
+                        <div class="chapter-num">Chapter 02 • Hardware</div>
+                        <h3 class="chapter-title">Microelectronics &amp; Open-Source Builds</h3>
+                        <p class="chapter-desc">
+                            Turning raw ESP32 boards, ST7789 displays, vintage Casio keyboards, and custom analog circuits into working open-source hardware — from AirDisplay32 to retro gaming consoles.
+                        </p>
+                        <button class="chapter-cta magnetic-btn" onclick="navigate('tech')">
+                            <span>Explore Technology</span> <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                    <div class="chapter-visual" style="cursor:pointer;" onclick="navigate('tech')">
+                        <img src="DotMatrix.jpeg" alt="Technology Hardware" class="cv-bg">
+                        <div class="cv-hud">
+                            <div class="cv-hud-top">
+                                <span class="cv-chip">ESP32 • C++ • PYTHON</span>
+                                <span class="cv-chip">OPEN SOURCE</span>
+                            </div>
+                            <div style="font-size:13px; font-weight:700; color:#e0f2fe;">AirDisplay32 • DOT Matrix • Casio MIDI</div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Chapter 3: Editing (Left text, Right visual) -->
+                <article class="chapter-row" data-chapter>
+                    <div class="chapter-text">
+                        <div class="chapter-num">Chapter 03 • Motion</div>
+                        <h3 class="chapter-title">Frame-Accurate Cuts &amp; Anime AMVs</h3>
+                        <p class="chapter-desc">
+                            High-impact visual pacing, beat-synced Twixtor slow-motion, and emotional storytelling across anime tributes — including the Demon Slayer Upper Moons edit and Steins;Gate AMV.
+                        </p>
+                        <button class="chapter-cta magnetic-btn" onclick="navigate('editing')">
+                            <span>Explore Editing</span> <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                    <div class="chapter-visual" style="cursor:pointer;" onclick="navigate('editing')">
+                        <img src="https://i.ytimg.com/vi/_4ZVHTsBukM/hqdefault.jpg" alt="Upper Moons Edit" class="cv-bg">
+                        <div class="cv-hud">
+                            <div class="cv-hud-top">
+                                <span class="cv-chip">60 FPS TIMELINE</span>
+                                <span class="cv-chip">UPPER MOONS</span>
+                            </div>
+                            <div style="font-size:13px; font-weight:700; color:#e0f2fe;">Upper Moons • Steins;Gate • Pokémon</div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Chapter 4: Vlogs (Right text, Left visual) -->
+                <article class="chapter-row reverse" data-chapter>
+                    <div class="chapter-text">
+                        <div class="chapter-num">Chapter 04 • Real Life</div>
+                        <h3 class="chapter-title">Travel Escapes &amp; Unfiltered Adventures</h3>
+                        <p class="chapter-desc">
+                            From serene mountain lakes in <em>The Home of Nature</em> to heart-pounding Diwali night exploration in <em>Ghost Hunting on Diwali Went Wrong</em> — unfiltered memories captured on camera.
+                        </p>
+                        <button class="chapter-cta magnetic-btn" onclick="navigate('vlogs')">
+                            <span>Watch Vlogs</span> <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                    <div class="chapter-visual" style="cursor:pointer;" onclick="navigate('vlogs')">
+                        <img src="Nature.jpg" alt="Vlogs Showcase" class="cv-bg" onerror="this.src='https://i.ytimg.com/vi/jfmpMw9Et-E/hqdefault.jpg'">
+                        <div class="cv-hud">
+                            <div class="cv-hud-top">
+                                <span class="cv-chip"><i class="fa-solid fa-circle" style="color:#ef4444; font-size:8px; margin-right:5px;"></i>REC</span>
+                                <span class="cv-chip">2 LIVE VLOGS</span>
+                            </div>
+                            <div style="font-size:13px; font-weight:700; color:#e0f2fe;">The Home of Nature • Diwali Ghost Hunt</div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Chapter 5: Gaming (Left text, Right visual) -->
+                <article class="chapter-row" data-chapter>
+                    <div class="chapter-text">
+                        <div class="chapter-num">Chapter 05 • Play</div>
+                        <h3 class="chapter-title">Recovered Archives &amp; Squad Sessions</h3>
+                        <p class="chapter-desc">
+                            Childhood nostalgia, chaotic open-world commentary, and squad matches across Call of Duty Mobile, Minecraft, Garena, Xbox, and Discord. Jump in and play a round anytime.
+                        </p>
+                        <button class="chapter-cta magnetic-btn" onclick="navigate('gaming')">
+                            <span>Enter Gaming</span> <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                    <div class="chapter-visual" style="cursor:pointer;" onclick="navigate('gaming')">
+                        <img src="COD.jpg" alt="Gaming Showcase" class="cv-bg">
+                        <div class="cv-hud">
+                            <div class="cv-hud-top">
+                                <span class="cv-chip">PLAYER 01</span>
+                                <span class="cv-chip">MULTI-PLATFORM</span>
+                            </div>
+                            <div style="font-size:13px; font-weight:700; color:#e0f2fe;">COD Mobile • Minecraft • Classic Archives</div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Chapter 6: Stories (Right text, Left interactive layered book-depth cards) -->
+                <article class="chapter-row reverse" data-chapter>
+                    <div class="chapter-text">
+                        <div class="chapter-num">Chapter 06 • Fiction</div>
+                        <h3 class="chapter-title">Original Sci-Fi, Romance &amp; True Tales</h3>
+                        <p class="chapter-desc">
+                            Step into atmospheric worlds — from ancestral cosmic curses in <em>The Rise of Omongol</em> to engineering hope in <em>Fate or Faith</em>, plus chaotic real-life storytimes. Hover or tap a volume to open.
+                        </p>
+                        <button class="chapter-cta magnetic-btn" onclick="navigate('stories-main')">
+                            <span>Read Stories</span> <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                    <div class="stories-stack-stage" aria-label="Interactive Story Volumes">
+                        <div class="story-folio folio-back" onclick="navigate('story-fate')">
+                            <img src="faith.jpg" alt="Fate or Faith">
+                            <div class="folio-shade">
+                                <div class="card-title">Fate or Faith</div>
+                                <div class="card-sub">Sci-Fi • Romance</div>
+                            </div>
+                        </div>
+                        <div class="story-folio folio-front" onclick="navigate('story-omongol')">
+                            <img src="Omongol.jpg" alt="The Rise of Omongol">
+                            <div class="folio-shade">
+                                <div class="card-title">The Rise of Omongol</div>
+                                <div class="card-sub">Supernatural • Romance</div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- 5. FINAL DOCKED LAUNCH / COLLAB CARD & FOOTER -->
+            <section id="st-finale" class="st-finale" aria-label="Collaborate and Connect">
+                <div class="finale-card">
+                    <div class="finale-orb-dock" aria-hidden="true">
+                        <div class="finale-orb-ring"></div>
+                        <i class="fa-solid fa-atom"></i>
+                    </div>
+                    <div>
+                        <div class="st-eyebrow"><i class="fa-solid fa-bolt"></i> 05 / Ready to Build</div>
+                        <h2 class="st-heading">Let's Create Something Unforgettable</h2>
+                        <p class="st-subcopy" style="margin-top: 10px;">
+                            Whether it's an embedded hardware build, an acoustic jam session, a software collab, or a fresh creative idea — press &amp; hold to launch a collaboration request, or pick a quick channel below.
+                        </p>
+                        <div class="finale-actions">
+                            <button type="button" id="hold-launch-btn" class="hold-launch-btn magnetic-btn">
+                                <div class="hold-fill" id="hold-fill"></div>
+                                <i class="fa-solid fa-rocket"></i>
+                                <span id="hold-label">Hold to Collaborate</span>
+                            </button>
+                            <button type="button" class="finale-pill-btn" onclick="openJamModal()">
+                                <i class="fa-solid fa-music" style="color:var(--accent);"></i> Jam
+                            </button>
+                            <button type="button" class="finale-pill-btn" onclick="openMeetingModal()">
+                                <i class="fa-regular fa-calendar" style="color:var(--accent);"></i> Meeting
+                            </button>
+                            <button type="button" class="finale-pill-btn" onclick="navigate('contact')">
+                                <i class="fa-solid fa-address-card" style="color:var(--accent);"></i> All Links
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="st-footer">
+                    <div id="arcsphere-emblem" class="arcsphere-emblem" title="Triple-click for a surprise">
+                        <i class="fa-solid fa-sparkles" style="color:var(--accent);"></i>
+                        <span>ArcSphere Studios</span>
+                    </div>
+                    <p class="st-footer-meta">Abhirup Bora • Assam, India • Press <kbd style="padding:1px 6px; border-radius:5px; border:1px solid rgba(56,189,248,0.35); color:#7dd3fc;">A</kbd> or triple-click emblem for Overdrive</p>
+                </footer>
+            </section>
         </div>
     </div>
 
     <!-- FEATURED DETAIL PAGES -->
     <div id="featured-airdisplay32" class="page">
         <button class="back-btn" onclick="navigate('home')"><i class="fa-solid fa-arrow-left"></i> Back to Home</button>
-        <div class="story-hero-wrap poster-hero">
-            <img src="biboo.png" alt="AirDisplay32" class="story-hero contain-img">
+        <div class="story-hero-wrap">
+            <img src="AirDisplay32.png" alt="AirDisplay32" class="story-hero">
         </div>
         <span class="detail-pill">Featured • Tech Build</span>
         <h2 class="story-title">AirDisplay32 — Portable Wireless Monitor</h2>
@@ -862,7 +2522,7 @@
                 <i class="fa-solid fa-guitar"></i>
                 <span style="font-size:12px; letter-spacing:1.5px; text-transform:uppercase; opacity:0.85;">Devodaru Chorus • Live Stage</span>
             </div>
-            <img src="Devodaru.jpg" alt="Devodaru Chorus Cotton University" class="story-hero" onerror="this.style.display='none'">
+            <img src="Devodaru.png" alt="Devodaru Chorus Cotton University" class="story-hero" onerror="handleDevodaruFallback(this)">
         </div>
         <span class="detail-pill">Featured • Live Performance</span>
         <h2 class="story-title">Devodaru Chorus — Cotton University</h2>
@@ -878,7 +2538,7 @@
         <div class="vid-grid">
             <div class="media-card portrait" onclick="navigate('guitar-protidine')">
                 <span class="card-play-dot"><i class="fa-solid fa-play"></i></span>
-                <img src="Protidine.jpeg" alt="Protidine Acoustic Tribute">
+                <img src="Protidine.jpeg" alt="Protidine Acoustic Tribute" style="object-position: center 15%;">
                 <div class="card-shade">
                     <div class="card-title">Protidine</div>
                     <div class="card-sub">Zubeen Garg</div>
@@ -886,7 +2546,7 @@
             </div>
             <div class="media-card portrait" onclick="navigate('guitar-nahorfule')">
                 <span class="card-play-dot"><i class="fa-solid fa-play"></i></span>
-                <img src="NahorFule.png" alt="Nahor Phule Guitar Cover">
+                <img src="NahorFule.png" alt="Nahor Phule Guitar Cover" style="object-position: center 15%;">
                 <div class="card-shade">
                     <div class="card-title">Nahor Phule</div>
                     <div class="card-sub">Bishnu Prasad Rabha</div>
@@ -894,7 +2554,7 @@
             </div>
             <div class="media-card portrait" onclick="navigate('guitar-photograph')">
                 <span class="card-play-dot"><i class="fa-solid fa-play"></i></span>
-                <img src="Photograph.jpg" alt="Photograph Guitar Cover">
+                <img src="Photograph.jpg" alt="Photograph Guitar Cover" style="object-position: center 20%;">
                 <div class="card-shade">
                     <div class="card-title">Photograph</div>
                     <div class="card-sub">Ed Sheeran</div>
@@ -902,7 +2562,7 @@
             </div>
             <div class="media-card portrait" onclick="navigate('guitar-choolo')">
                 <span class="card-play-dot"><i class="fa-solid fa-play"></i></span>
-                <img src="ChooLo.jpg" alt="Choo Lo Live Acoustic">
+                <img src="ChooLo.jpg" alt="Choo Lo Live Acoustic" style="object-position: center 20%;">
                 <div class="card-shade">
                     <div class="card-title">The Stage</div>
                     <div class="card-sub">SMLC</div>
@@ -917,7 +2577,7 @@
     <div id="guitar-protidine" class="page">
         <button class="back-btn" onclick="navigate('guitar')"><i class="fa-solid fa-arrow-left"></i> Back to Guitar</button>
         <div class="story-hero-wrap">
-            <img src="Protidine.jpeg" alt="Protidine" class="story-hero" style="object-position: center 20%;">
+            <img src="Protidine.jpeg" alt="Protidine" class="story-hero">
         </div>
         <span class="detail-pill">Acoustic Tribute</span>
         <h2 class="story-title">Protidine — A Tribute to Zubeen Garg</h2>
@@ -930,7 +2590,7 @@
     <div id="guitar-nahorfule" class="page">
         <button class="back-btn" onclick="navigate('guitar')"><i class="fa-solid fa-arrow-left"></i> Back to Guitar</button>
         <div class="story-hero-wrap">
-            <img src="NahorFule.png" alt="Nahor Fule" class="story-hero" style="object-position: center 20%;">
+            <img src="NahorFule.png" alt="Nahor Phule" class="story-hero">
         </div>
         <span class="detail-pill">Acoustic Cover</span>
         <h2 class="story-title">Nahor Phule — Acoustic Guitar Cover</h2>
@@ -943,7 +2603,7 @@
     <div id="guitar-photograph" class="page">
         <button class="back-btn" onclick="navigate('guitar')"><i class="fa-solid fa-arrow-left"></i> Back to Guitar</button>
         <div class="story-hero-wrap">
-            <img src="Photograph.jpg" alt="Photograph" class="story-hero" style="object-position: center 25%;">
+            <img src="Photograph.jpg" alt="Photograph" class="story-hero">
         </div>
         <span class="detail-pill">Acoustic Cover</span>
         <h2 class="story-title">Photograph — Acoustic Guitar Cover</h2>
@@ -956,7 +2616,7 @@
     <div id="guitar-choolo" class="page">
         <button class="back-btn" onclick="navigate('guitar')"><i class="fa-solid fa-arrow-left"></i> Back to Guitar</button>
         <div class="story-hero-wrap">
-            <img src="ChooLo.jpg" alt="Choo Lo Live" class="story-hero" style="object-position: center 25%;">
+            <img src="ChooLo.jpg" alt="The Stage Live" class="story-hero">
         </div>
         <span class="detail-pill">Live Performance</span>
         <h2 class="story-title">The Stage — Live Acoustic Performance</h2>
@@ -1008,11 +2668,10 @@
     </div>
 
     <!-- CUSTOM TECH PROJECT GALLERIES -->
-    <!-- Project 1: DOT Matrix -->
     <div id="project-dotmatrix" class="page">
         <button class="back-btn" onclick="navigate('tech')"><i class="fa-solid fa-arrow-left"></i> Back to Technology</button>
         <div class="story-hero-wrap">
-            <img src="DotMatrix.jpeg" class="story-hero">
+            <img src="DotMatrix.jpeg" alt="DOT Matrix Gaming Console" class="story-hero">
         </div>
         <span class="detail-pill">Embedded Hardware</span>
         <h2 class="story-title">DOT Matrix Gaming Console</h2>
@@ -1023,11 +2682,10 @@
         <a href="https://github.com/abhirupbora/DOT-MATRIX-GAMING-CONSOLE" target="_blank" class="action-btn"><i class="fa-brands fa-github"></i> Documentation on GitHub</a>
     </div>
 
-    <!-- Project 2: MIDI Controller -->
     <div id="project-midi" class="page">
         <button class="back-btn" onclick="navigate('tech')"><i class="fa-solid fa-arrow-left"></i> Back to Technology</button>
         <div class="story-hero-wrap">
-            <img src="MIDI.jpg" class="story-hero">
+            <img src="MIDI.jpg" alt="Casio SA-21 MIDI Conversion" class="story-hero">
         </div>
         <span class="detail-pill">Hardware Mod</span>
         <h2 class="story-title">Casio SA-21 MIDI Conversion</h2>
@@ -1038,11 +2696,10 @@
         <a href="https://github.com/abhirupbora/Casio-Keyboard-to-MIDI" target="_blank" class="action-btn"><i class="fa-brands fa-github"></i> Documentation on GitHub</a>
     </div>
 
-    <!-- Project 3: Thermal -->
     <div id="project-thermal" class="page">
         <button class="back-btn" onclick="navigate('tech')"><i class="fa-solid fa-arrow-left"></i> Back to Technology</button>
         <div class="story-hero-wrap">
-            <img src="Thermal.jpeg" class="story-hero">
+            <img src="Thermal.jpeg" alt="Automated Thermal Power Switch" class="story-hero">
         </div>
         <span class="detail-pill">IoT Automation</span>
         <h2 class="story-title">Automated Thermal Power Switch</h2>
@@ -1053,11 +2710,10 @@
         <a href="https://github.com/abhirupbora/Automated-Thermal-Power-Switch" target="_blank" class="action-btn"><i class="fa-brands fa-github"></i> Documentation on GitHub</a>
     </div>
 
-    <!-- Project 4: Amplifier -->
     <div id="project-amplifier" class="page">
         <button class="back-btn" onclick="navigate('tech')"><i class="fa-solid fa-arrow-left"></i> Back to Technology</button>
         <div class="story-hero-wrap">
-            <img src="Amplifier.jpg" class="story-hero">
+            <img src="Amplifier.jpg" alt="DIY Guitar Amplifier" class="story-hero">
         </div>
         <span class="detail-pill">Analog Electronics</span>
         <h2 class="story-title">DIY Guitar Amplifier</h2>
@@ -1068,7 +2724,7 @@
         <button class="action-btn" onclick="openComingSoonModal()"><i class="fa-brands fa-github"></i> Documentation on GitHub</button>
     </div>
 
-    <!-- EDITING PAGE -->
+    <!-- EDITING PAGE (THE HOME OF NATURE REPLACED WITH UPPER MOONS EDIT) -->
     <div id="editing" class="page">
         <h2 class="page-header"><i class="fa-solid fa-scissors"></i> Editing</h2>
         <div class="vid-grid">
@@ -1086,11 +2742,12 @@
                     <div class="card-title">Steins;Gate AMV</div>
                 </div>
             </div>
-            <div class="media-card landscape" onclick="navigate('edit-nature')">
+            <div class="media-card landscape" onclick="navigate('edit-uppermoons')">
+                <span class="card-badge">Anime Edit</span>
                 <span class="card-play-dot"><i class="fa-solid fa-play"></i></span>
-                <img src="Nature.jpg" alt="The Home Of Nature">
+                <img src="https://i.ytimg.com/vi/_4ZVHTsBukM/hqdefault.jpg" alt="Upper Moons Edit">
                 <div class="card-shade">
-                    <div class="card-title">The Home of Nature</div>
+                    <div class="card-title">Upper Moons Edit</div>
                 </div>
             </div>
             <div class="media-card landscape" onclick="navigate('edit-often')">
@@ -1123,7 +2780,7 @@
     <div id="edit-pokemon" class="page">
         <button class="back-btn" onclick="navigate('editing')"><i class="fa-solid fa-arrow-left"></i> Back to Editing</button>
         <div class="story-hero-wrap">
-            <img src="Pokemon.jpg" class="story-hero">
+            <img src="Pokemon.jpg" alt="A Tribute to Pokémon" class="story-hero">
         </div>
         <span class="detail-pill">Tribute Edit</span>
         <h2 class="story-title">A Tribute to Pokémon</h2>
@@ -1136,7 +2793,7 @@
     <div id="edit-steinsgate" class="page">
         <button class="back-btn" onclick="navigate('editing')"><i class="fa-solid fa-arrow-left"></i> Back to Editing</button>
         <div class="story-hero-wrap">
-            <img src="SteinsGate.jpg" class="story-hero">
+            <img src="SteinsGate.jpg" alt="Steins;Gate AMV" class="story-hero">
         </div>
         <span class="detail-pill">Anime AMV</span>
         <h2 class="story-title">Steins;Gate — Husn x Choo Lo</h2>
@@ -1146,23 +2803,23 @@
         <a href="https://www.youtube.com/watch?v=0mYgMOMmqzE" target="_blank" class="action-btn watch-btn"><i class="fa-solid fa-play"></i> Watch Video</a>
     </div>
 
-    <div id="edit-nature" class="page">
+    <div id="edit-uppermoons" class="page">
         <button class="back-btn" onclick="navigate('editing')"><i class="fa-solid fa-arrow-left"></i> Back to Editing</button>
         <div class="story-hero-wrap">
-            <img src="Nature.jpg" class="story-hero">
+            <img src="https://i.ytimg.com/vi/_4ZVHTsBukM/hqdefault.jpg" alt="Upper Moons Edit" class="story-hero">
         </div>
-        <span class="detail-pill">Travel Montage</span>
-        <h2 class="story-title">The Home of Nature</h2>
+        <span class="detail-pill">Anime Edit</span>
+        <h2 class="story-title">Upper Moons Edit</h2>
         <p class="story-text">
-            A calm, scenic travel montage capturing misty mountain roads, tranquil lakes, rolling hills, and quiet moments from a vacation getaway, paired with relaxing lo-fi beats.
+            A dark, high-energy Demon Slayer edit showcasing the ominous presence of the Upper Rank demons. Driven by crisp Twixtor flow, sharp beat-synced transitions, and an atmospheric nocturnal palette.
         </p>
-        <a href="https://www.youtube.com/watch?v=GJpguwwvIiY" target="_blank" class="action-btn watch-btn"><i class="fa-solid fa-play"></i> Watch Video</a>
+        <a href="https://youtu.be/_4ZVHTsBukM?si=9Ec_E5J4wtAwukey" target="_blank" class="action-btn watch-btn"><i class="fa-solid fa-play"></i> Watch Video</a>
     </div>
 
     <div id="edit-often" class="page">
         <button class="back-btn" onclick="navigate('editing')"><i class="fa-solid fa-arrow-left"></i> Back to Editing</button>
         <div class="story-hero-wrap">
-            <img src="Often.jpg" class="story-hero">
+            <img src="Often.jpg" alt="Anime Mix Often" class="story-hero">
         </div>
         <span class="detail-pill">Anime Mix</span>
         <h2 class="story-title">Anime Mix — Often</h2>
@@ -1175,7 +2832,7 @@
     <div id="edit-dancin" class="page">
         <button class="back-btn" onclick="navigate('editing')"><i class="fa-solid fa-arrow-left"></i> Back to Editing</button>
         <div class="story-hero-wrap">
-            <img src="Dancin.jpg" class="story-hero">
+            <img src="Dancin.jpg" alt="Dancin in the Backrooms" class="story-hero">
         </div>
         <span class="detail-pill">Creative Edit</span>
         <h2 class="story-title">Dancin in the Backrooms</h2>
@@ -1188,7 +2845,7 @@
     <div id="edit-zaalima" class="page">
         <button class="back-btn" onclick="navigate('editing')"><i class="fa-solid fa-arrow-left"></i> Back to Editing</button>
         <div class="story-hero-wrap">
-            <img src="Zaalima.jpg" class="story-hero">
+            <img src="Zaalima.jpg" alt="Doraemon x Noramyako Zaalima" class="story-hero">
         </div>
         <span class="detail-pill">Nostalgia Edit</span>
         <h2 class="story-title">Doraemon x Noramyako — Zaalima</h2>
@@ -1198,23 +2855,49 @@
         <a href="https://www.youtube.com/watch?v=hdzAQEaevR0" target="_blank" class="action-btn watch-btn"><i class="fa-solid fa-play"></i> Watch Video</a>
     </div>
 
-    <!-- VLOGS PAGE (REPLACED FLUTE) -->
+    <!-- VLOGS PAGE (2 LIVE VLOGS AT TOP + BLURRED COMING SOON TEASER BELOW) -->
     <div id="vlogs" class="page">
         <h2 class="page-header"><i class="fa-solid fa-video"></i> Vlogs</h2>
+
+        <!-- 2 Live Clickable Landscape Vlog Cards -->
+        <div class="vid-grid">
+            <div class="media-card landscape" onclick="navigate('vlog-nature')">
+                <span class="card-badge">Vlog #01 • Travel</span>
+                <span class="card-play-dot"><i class="fa-solid fa-play"></i></span>
+                <div class="card-fallback-art">
+                    <i class="fa-solid fa-mountain-sun" style="font-size:26px;"></i>
+                </div>
+                <img src="Nature.jpg" alt="The Home of Nature" class="has-fallback" onerror="this.style.display='none'">
+                <div class="card-shade">
+                    <div class="card-title">The Home of Nature</div>
+                </div>
+            </div>
+
+            <div class="media-card landscape" onclick="navigate('vlog-diwali')">
+                <span class="card-badge">Vlog #02 • Adventure</span>
+                <span class="card-play-dot"><i class="fa-solid fa-play"></i></span>
+                <img src="https://i.ytimg.com/vi/jfmpMw9Et-E/hqdefault.jpg" alt="Ghost Hunting on Diwali">
+                <div class="card-shade">
+                    <div class="card-title">Ghost Hunting on Diwali</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Existing Blurred "Vlogs Dropping Soon" Teaser Grid -->
         <div class="locked-grid" style="margin-bottom: 22px;">
             <div class="vid-grid" style="filter: blur(5px) opacity(0.55); pointer-events: none;">
                 <div class="media-card portrait">
                     <div class="card-fallback-art"><i class="fa-solid fa-film"></i></div>
                     <div class="card-shade">
-                        <div class="card-title">Upcoming Vlog #01</div>
+                        <div class="card-title">Upcoming Vlog #03</div>
                         <div class="card-sub">Behind the Scenes</div>
                     </div>
                 </div>
                 <div class="media-card portrait">
                     <div class="card-fallback-art"><i class="fa-solid fa-compass"></i></div>
                     <div class="card-shade">
-                        <div class="card-title">Upcoming Vlog #02</div>
-                        <div class="card-sub">Daily Life & Builds</div>
+                        <div class="card-title">Upcoming Vlog #04</div>
+                        <div class="card-sub">Daily Life &amp; Builds</div>
                     </div>
                 </div>
             </div>
@@ -1226,6 +2909,37 @@
         </div>
         <p class="quote-box">"Every journey deserves to be captured and remembered."</p>
         <a href="https://www.youtube.com/@SleepyLimee" target="_blank" class="action-btn watch-btn"><i class="fa-brands fa-youtube"></i> Subscribe on YouTube</a>
+    </div>
+
+    <!-- VLOG DETAIL PAGES -->
+    <div id="vlog-nature" class="page">
+        <button class="back-btn" onclick="navigate('vlogs')"><i class="fa-solid fa-arrow-left"></i> Back to Vlogs</button>
+        <div class="story-hero-wrap">
+            <div class="card-fallback-art">
+                <i class="fa-solid fa-mountain-sun"></i>
+                <span style="font-size:12px; letter-spacing:1.4px; text-transform:uppercase; opacity:0.85;">The Home of Nature</span>
+            </div>
+            <img src="Nature.jpg" alt="The Home of Nature" class="story-hero" onerror="this.style.display='none'">
+        </div>
+        <span class="detail-pill">Vlog #01 • Travel</span>
+        <h2 class="story-title">The Home of Nature</h2>
+        <p class="story-text">
+            A calm, scenic travel montage capturing misty mountain roads, tranquil lakes, rolling hills, and quiet moments from a vacation getaway, paired with relaxing lo-fi beats.
+        </p>
+        <a href="https://www.youtube.com/watch?v=GJpguwwvIiY" target="_blank" class="action-btn watch-btn"><i class="fa-solid fa-play"></i> Watch Video</a>
+    </div>
+
+    <div id="vlog-diwali" class="page">
+        <button class="back-btn" onclick="navigate('vlogs')"><i class="fa-solid fa-arrow-left"></i> Back to Vlogs</button>
+        <div class="story-hero-wrap">
+            <img src="https://i.ytimg.com/vi/jfmpMw9Et-E/hqdefault.jpg" alt="Ghost Hunting on Diwali Went Wrong" class="story-hero">
+        </div>
+        <span class="detail-pill">Vlog #02 • Adventure</span>
+        <h2 class="story-title">Ghost Hunting on Diwali Went Wrong</h2>
+        <p class="story-text">
+            Instead of the usual Diwali night routine, my friends and I ventured into an abandoned, supposedly haunted building expecting laughs and zero scares. Things escalated fast when strange sounds echoed through the dark corridors — followed by a sudden shadow that sent all of us sprinting straight out into the night.
+        </p>
+        <a href="https://youtu.be/jfmpMw9Et-E?si=m-NVVzoyc5wx4yCG" target="_blank" class="action-btn watch-btn"><i class="fa-solid fa-play"></i> Watch Video</a>
     </div>
 
     <!-- GAMING PAGE -->
@@ -1248,7 +2962,7 @@
             </div>
             <div class="media-card landscape" onclick="navigate('game-short')">
                 <span class="card-play-dot"><i class="fa-solid fa-play"></i></span>
-                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8EO0P2zCH9IoQ-jlYFcgRP19R1Ny2xlDVLwxJ7WtnlbrxeYW8TqYV-4Z4&s=10" alt="Gaming Highlight">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8EO0P2zCH9IoQ-jlYFcgRP19R1Ny2xlDVLwxJ7WtnlbrxeYW8TqYV-4Z4&s=10" alt="Minecraft">
                 <div class="card-shade">
                     <div class="card-title">Minecraft</div>
                 </div>
@@ -1271,7 +2985,7 @@
     <div id="game-cod" class="page">
         <button class="back-btn" onclick="navigate('gaming')"><i class="fa-solid fa-arrow-left"></i> Back to Gaming</button>
         <div class="story-hero-wrap">
-            <img src="COD.jpg" class="story-hero">
+            <img src="COD.jpg" alt="Call of Duty Mobile" class="story-hero">
         </div>
         <span class="detail-pill">Recovered Archive</span>
         <h2 class="story-title">Call of Duty Mobile — Pure Nostalgia</h2>
@@ -1284,7 +2998,7 @@
     <div id="game-gangster" class="page">
         <button class="back-btn" onclick="navigate('gaming')"><i class="fa-solid fa-arrow-left"></i> Back to Gaming</button>
         <div class="story-hero-wrap">
-            <img src="Gangster.jpeg" class="story-hero">
+            <img src="Gangster.jpeg" alt="Bhai the Gangster" class="story-hero">
         </div>
         <span class="detail-pill">Throwback Gameplay</span>
         <h2 class="story-title">Bhai the Gangster — Part 3</h2>
@@ -1297,10 +3011,10 @@
     <div id="game-short" class="page">
         <button class="back-btn" onclick="navigate('gaming')"><i class="fa-solid fa-arrow-left"></i> Back to Gaming</button>
         <div class="story-hero-wrap">
-            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8EO0P2zCH9IoQ-jlYFcgRP19R1Ny2xlDVLwxJ7WtnlbrxeYW8TqYV-4Z4&s=10" class="story-hero">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8EO0P2zCH9IoQ-jlYFcgRP19R1Ny2xlDVLwxJ7WtnlbrxeYW8TqYV-4Z4&s=10" alt="Minecraft Highlight" class="story-hero">
         </div>
         <span class="detail-pill">Gaming Short</span>
-        <h2 class="story-title">Gaming Highlight Short</h2>
+        <h2 class="story-title">Minecraft Highlight Short</h2>
         <p class="story-text">
             A quick, high-energy gaming moment captured straight from the action and packaged into a snappy YouTube Short.
         </p>
@@ -1310,7 +3024,7 @@
     <div id="game-grandfight" class="page">
         <button class="back-btn" onclick="navigate('gaming')"><i class="fa-solid fa-arrow-left"></i> Back to Gaming</button>
         <div class="story-hero-wrap">
-            <img src="https://i.ytimg.com/vi/vz_CqcJaNv0/mqdefault.jpg" class="story-hero">
+            <img src="https://i.ytimg.com/vi/vz_CqcJaNv0/mqdefault.jpg" alt="Grand Fight Gangsters" class="story-hero">
         </div>
         <span class="detail-pill">Classic Archive</span>
         <h2 class="story-title">Grand Fight Gangsters Gameplay</h2>
@@ -1370,7 +3084,7 @@
     <div id="story-omongol" class="page">
         <button class="back-btn" onclick="navigate('stories-main')"><i class="fa-solid fa-arrow-left"></i> Back to Stories</button>
         <div class="story-hero-wrap">
-            <img src="https://media.istockphoto.com/id/1816810090/photo/3d-rendering-magic-library.jpg?s=612x612&w=0&k=20&c=NJBEIlpPUwmz2Jeno6WexGK07RM02T0qAy5dA7Dx-WI=" class="story-hero">
+            <img src="https://media.istockphoto.com/id/1816810090/photo/3d-rendering-magic-library.jpg?s=612x612&w=0&k=20&c=NJBEIlpPUwmz2Jeno6WexGK07RM02T0qAy5dA7Dx-WI=" alt="The Rise of Omongol" class="story-hero">
         </div>
         <h2 class="story-title">The Rise of Omongol</h2>
         <p class="story-text">
@@ -1387,7 +3101,7 @@
     <div id="story-fate" class="page">
         <button class="back-btn" onclick="navigate('stories-main')"><i class="fa-solid fa-arrow-left"></i> Back to Stories</button>
         <div class="story-hero-wrap">
-            <img src="https://static.vecteezy.com/system/resources/thumbnails/036/006/041/small/ai-generated-silhouette-of-a-couple-on-the-sunset-couple-of-young-people-enjoying-the-beauty-of-the-afternoon-sun-for-valentine-greeting-romantic-wallpaper-concept-generative-ai-photo.jpg" class="story-hero">
+            <img src="https://static.vecteezy.com/system/resources/thumbnails/036/006/041/small/ai-generated-silhouette-of-a-couple-on-the-sunset-couple-of-young-people-enjoying-the-beauty-of-the-afternoon-sun-for-valentine-greeting-romantic-wallpaper-concept-generative-ai-photo.jpg" alt="Fate or Faith" class="story-hero">
         </div>
         <h2 class="story-title">Fate or Faith</h2>
         <p class="story-text">
@@ -1404,7 +3118,7 @@
     <div id="story-lift" class="page">
         <button class="back-btn" onclick="navigate('stories-main')"><i class="fa-solid fa-arrow-left"></i> Back to Stories</button>
         <div class="story-hero-wrap">
-            <img src="https://pics.craiyon.com/2024-09-30/RoQnIk_ERsCXrC6EazaFcw.webp" class="story-hero">
+            <img src="https://pics.craiyon.com/2024-09-30/RoQnIk_ERsCXrC6EazaFcw.webp" alt="The Lift Incident" class="story-hero">
         </div>
         <h2 class="story-title">The Lift Incident</h2>
         <p class="story-text">
@@ -1421,7 +3135,7 @@
     <div id="story-airport" class="page">
         <button class="back-btn" onclick="navigate('stories-main')"><i class="fa-solid fa-arrow-left"></i> Back to Stories</button>
         <div class="story-hero-wrap">
-            <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2000&auto=format&fit=crop" class="story-hero">
+            <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2000&auto=format&fit=crop" alt="The Silent Airport" class="story-hero">
         </div>
         <h2 class="story-title">The Silent Airport</h2>
         <p class="story-text">
@@ -1489,18 +3203,18 @@
         </div>
 
         <div class="glass bubble-section">
-            <div class="bubble-title">Technology & Development</div>
+            <div class="bubble-title">Technology &amp; Development</div>
             <div class="bubble-container">
                 <span class="bubble">💻 Independent OpenSource Developer</span>
                 <span class="bubble">⚡ Microelectronics</span>
                 <span class="bubble">⚜️ UI/UX Designer</span>
-                <span class="bubble">💽 HTML & CSS Programming</span>
+                <span class="bubble">💽 HTML &amp; CSS Programming</span>
                 <span class="bubble">📱 Python Programming</span>
             </div>
         </div>
 
         <div class="glass bubble-section">
-            <div class="bubble-title">Music & Arts</div>
+            <div class="bubble-title">Music &amp; Arts</div>
             <div class="bubble-container">
                 <span class="bubble">🎸 Guitar: Grade 1</span>
                 <span class="bubble">🌬️ Flute: Intermediate</span>
@@ -1512,7 +3226,7 @@
         </div>
 
         <div class="glass bubble-section">
-            <div class="bubble-title">Core & Location</div>
+            <div class="bubble-title">Core &amp; Location</div>
             <div class="bubble-container">
                 <span class="bubble">🇮🇳 Country: India</span>
                 <span class="bubble">📍 State: Assam</span>
@@ -1523,13 +3237,13 @@
         </div>
 
         <div class="glass bubble-section">
-            <div class="bubble-title">Lifestyle & Sports</div>
+            <div class="bubble-title">Lifestyle &amp; Sports</div>
             <div class="bubble-container">
-                <span class="bubble">⚽ Sports: Football & Badminton</span>
+                <span class="bubble">⚽ Sports: Football &amp; Badminton</span>
                 <span class="bubble">🕺 Modern Dance</span>
                 <span class="bubble">💪 Fitness: Intermediate</span>
                 <span class="bubble">🎮 Gaming: Intermediate</span>
-                <span class="bubble">🍔 Food: Indian & American</span>
+                <span class="bubble">🍔 Food: Indian &amp; American</span>
             </div>
         </div>
 
@@ -1561,27 +3275,27 @@
         <p style="text-align:center; margin-bottom:15px; font-weight:600;">- My Inspiration -</p>
         <div class="inspiration-grid">
             <a href="https://en.wikipedia.org/wiki/Zubeen_Garg" target="_blank" style="text-decoration:none;">
-                <img src="ZubeenGarg.jpg" class="inspire-circle">
+                <img src="ZubeenGarg.jpg" class="inspire-circle" alt="Zubeen Garg">
                 <p class="inspire-name">Zubeen Garg</p>
             </a>
             <a href="https://en.wikipedia.org/wiki/Bhupen_Hazarika" target="_blank" style="text-decoration:none;">
-                <img src="BhupenHazarika.jpg" class="inspire-circle">
+                <img src="BhupenHazarika.jpg" class="inspire-circle" alt="Bhupen Hazarika">
                 <p class="inspire-name">Bhupen Hazarika</p>
             </a>
             <a href="https://en.wikipedia.org/wiki/A._P._J._Abdul_Kalam" target="_blank" style="text-decoration:none;">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/b/b0/A._P._J._Abdul_Kalam_in_2008.jpg" class="inspire-circle">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/b/b0/A._P._J._Abdul_Kalam_in_2008.jpg" class="inspire-circle" alt="Dr. APJ Abdul Kalam">
                 <p class="inspire-name">Dr. APJ Abdul Kalam</p>
             </a>
             <a href="https://en.wikipedia.org/wiki/Nelson_Mandela" target="_blank" style="text-decoration:none;">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/0/02/Nelson_Mandela_1994.jpg" class="inspire-circle">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/0/02/Nelson_Mandela_1994.jpg" class="inspire-circle" alt="Nelson Mandela">
                 <p class="inspire-name">Nelson Mandela</p>
             </a>
             <a href="https://en.wikipedia.org/wiki/Nikola_Tesla" target="_blank" style="text-decoration:none;">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/7/79/Tesla_circa_1890.jpeg" class="inspire-circle">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/7/79/Tesla_circa_1890.jpeg" class="inspire-circle" alt="Nikola Tesla">
                 <p class="inspire-name">Nikola Tesla</p>
             </a>
             <div style="text-decoration:none; cursor:pointer;">
-                <img src="Teacher.png" class="inspire-circle">
+                <img src="Teacher.png" class="inspire-circle" alt="My Teachers">
                 <p class="inspire-name">My Teachers</p>
             </div>
         </div>
@@ -1590,16 +3304,53 @@
     <!-- MAIN BOTTOM DOCK -->
     <div class="main-dock-wrapper">
         <nav class="main-dock">
-            <button class="dock-btn" onclick="navigate('contact')" id="btn-contact"><i class="fa-solid fa-circle-question"></i></button>
-            <button class="dock-btn" onclick="navigate('about')" id="btn-about"><i class="fa-solid fa-trophy"></i></button>
-            <button class="dock-btn active" onclick="navigate('home')" id="btn-home"><i class="fa-solid fa-house"></i></button>
-            <button class="dock-btn" onclick="navigate('explore')" id="btn-explore"><i class="fa-regular fa-compass"></i></button>
-            <button class="dock-btn" onclick="toggleSearch()" id="btn-search"><i class="fa-solid fa-magnifying-glass"></i></button>
+            <button class="dock-btn" onclick="navigate('contact')" id="btn-contact" aria-label="Contact"><i class="fa-solid fa-circle-question"></i></button>
+            <button class="dock-btn" onclick="navigate('about')" id="btn-about" aria-label="About"><i class="fa-solid fa-trophy"></i></button>
+            <button class="dock-btn active" onclick="navigate('home')" id="btn-home" aria-label="Home"><i class="fa-solid fa-house"></i></button>
+            <button class="dock-btn" onclick="navigate('explore')" id="btn-explore" aria-label="Explore"><i class="fa-regular fa-compass"></i></button>
+            <button class="dock-btn" onclick="toggleSearch()" id="btn-search" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
         </nav>
     </div>
 
     <!-- JAVASCRIPT LOGIC -->
     <script>
+        /* =============================================================
+           CORE NAVIGATION, IMAGE HELPERS, SEARCH & MODALS
+           ============================================================= */
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function handleDevodaruFallback(img) {
+            if (!img.dataset.fbTried) {
+                img.dataset.fbTried = '1';
+                img.src = 'Devodaru.jpg';
+            } else {
+                img.style.display = 'none';
+            }
+        }
+
+        /* Auto-layer blurred cinematic backdrop behind every detail-page hero image */
+        function initAdaptiveHeroes() {
+            document.querySelectorAll('.story-hero-wrap').forEach(wrap => {
+                if (wrap.querySelector('.story-hero-blur')) return;
+                const fg = wrap.querySelector('img.story-hero');
+                if (!fg) return;
+                const blurBg = document.createElement('img');
+                blurBg.className = 'story-hero-blur';
+                blurBg.src = fg.getAttribute('src');
+                blurBg.alt = '';
+                blurBg.setAttribute('aria-hidden', 'true');
+                blurBg.onerror = function () {
+                    if (fg.getAttribute('src') === 'Devodaru.png' && !this.dataset.fbTried) {
+                        this.dataset.fbTried = '1';
+                        this.src = 'Devodaru.jpg';
+                    } else {
+                        this.style.display = 'none';
+                    }
+                };
+                wrap.insertBefore(blurBg, fg);
+            });
+        }
+
         function enterSite() {
             const login = document.getElementById('login-screen');
             login.style.opacity = '0';
@@ -1617,12 +3368,28 @@
             window.location.hash = pageId;
         }
 
+        function scrollToSection(sectionId) {
+            const el = document.getElementById(sectionId);
+            if (el) el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+
         window.addEventListener('hashchange', handleRouting);
-        window.addEventListener('load', handleRouting);
+        window.addEventListener('load', () => {
+            initAdaptiveHeroes();
+            handleRouting();
+            initScrolltideEngine();
+            initConstellationCanvas();
+            initLiveClock();
+            initMagneticButtons();
+            initHoldToLaunch();
+            initEasterEggs();
+        });
 
         function handleRouting() {
             let pageId = window.location.hash.substring(1);
             if (!pageId) pageId = 'home';
+            /* Backwards-compatible alias for moved vlog */
+            if (pageId === 'edit-nature') pageId = 'vlog-nature';
 
             document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
 
@@ -1640,6 +3407,20 @@
             else if (pageId === 'about') document.getElementById('btn-about').classList.add('active');
             else if (pageId === 'explore') document.getElementById('btn-explore').classList.add('active');
             else if (document.getElementById('btn-home')) document.getElementById('btn-home').classList.add('active');
+
+            /* Hide below-the-fold scroll chrome when not on Home */
+            const isHome = pageId === 'home';
+            const rail = document.getElementById('scroll-rail');
+            const bar = document.getElementById('top-scroll-bar');
+            const canvas = document.getElementById('constellation-canvas');
+            if (!isHome) {
+                if (rail) rail.classList.remove('visible');
+                if (bar) bar.classList.remove('visible');
+                if (canvas) canvas.style.opacity = '0';
+            }
+            if (typeof updateScrollChoreography === 'function') {
+                requestAnimationFrame(updateScrollChoreography);
+            }
         }
 
         const globalSearchData = [
@@ -1647,9 +3428,9 @@
             { title: "Featured: Devodaru Chorus (Cotton University)", icon: "🎤", action: "navigate('featured-devodaru')" },
             { title: "Guitar Showcase & Music", icon: "🎸", action: "navigate('guitar')" },
             { title: "Guitar: Protidine (Zubeen Garg Tribute)", icon: "🎵", action: "navigate('guitar-protidine')" },
-            { title: "Guitar: Nahor Fule Cover", icon: "🎵", action: "navigate('guitar-nahorfule')" },
+            { title: "Guitar: Nahor Phule Cover", icon: "🎵", action: "navigate('guitar-nahorfule')" },
             { title: "Guitar: Photograph Cover", icon: "🎵", action: "navigate('guitar-photograph')" },
-            { title: "Guitar: Choo Lo Live", icon: "🎵", action: "navigate('guitar-choolo')" },
+            { title: "Guitar: The Stage / Choo Lo Live", icon: "🎵", action: "navigate('guitar-choolo')" },
             { title: "Trinity Guitar Certification", icon: "📜", url: "https://certificates.trinitycollege.com/949838b5-8e8f-4a18-a0a8-7193400d796a?key=5613e4cd544405a1507f7ac639d339013cc8b5da49fe98813884d7b74272f618#acc.YQquMBIm" },
             { title: "Technology Hub", icon: "⚡", action: "navigate('tech')" },
             { title: "Project: DOT Matrix Gaming Console", icon: "👾", action: "navigate('project-dotmatrix')" },
@@ -1659,14 +3440,17 @@
             { title: "Video Editing Portfolio", icon: "✂️", action: "navigate('editing')" },
             { title: "Edit: A Tribute to Pokémon", icon: "🎬", action: "navigate('edit-pokemon')" },
             { title: "Edit: Steins;Gate AMV", icon: "🎬", action: "navigate('edit-steinsgate')" },
-            { title: "Edit: The Home of Nature", icon: "🎬", action: "navigate('edit-nature')" },
+            { title: "Edit: Upper Moons Edit", icon: "🌙", action: "navigate('edit-uppermoons')" },
             { title: "Edit: Anime Mix — Often", icon: "🎬", action: "navigate('edit-often')" },
             { title: "Edit: Dancin in the Backrooms", icon: "🎬", action: "navigate('edit-dancin')" },
             { title: "Edit: Doraemon x Noramyako — Zaalima", icon: "🎬", action: "navigate('edit-zaalima')" },
             { title: "Vlogs Section", icon: "📹", action: "navigate('vlogs')" },
+            { title: "Vlog: The Home of Nature", icon: "🍁", action: "navigate('vlog-nature')" },
+            { title: "Vlog: Ghost Hunting on Diwali Went Wrong", icon: "👻", action: "navigate('vlog-diwali')" },
             { title: "Gaming Section", icon: "🎮", action: "navigate('gaming')" },
             { title: "Gaming: Call of Duty Mobile", icon: "🕹️", action: "navigate('game-cod')" },
             { title: "Gaming: Bhai the Gangster", icon: "🕹️", action: "navigate('game-gangster')" },
+            { title: "Gaming: Minecraft Highlight", icon: "🕹️", action: "navigate('game-short')" },
             { title: "Gaming: Grand Fight Gangsters", icon: "🕹️", action: "navigate('game-grandfight')" },
             { title: "All Fictional Stories", icon: "📚", action: "navigate('stories-main')" },
             { title: "Story: The Rise of Omongol", icon: "📖", action: "navigate('story-omongol')" },
@@ -1728,9 +3512,7 @@
         const modalBody = document.getElementById('modal-body');
         const modalSubmit = document.getElementById('modal-submit');
 
-        function closeModal() {
-            modalOverlay.style.display = 'none';
-        }
+        function closeModal() { modalOverlay.style.display = 'none'; }
 
         function openComingSoonModal() {
             modalSubmit.style.display = 'block';
@@ -1757,9 +3539,7 @@
             modalOverlay.style.display = 'flex';
         }
 
-        function resetModalSubmit() {
-            modalSubmit.style.display = 'block';
-        }
+        function resetModalSubmit() { modalSubmit.style.display = 'block'; }
 
         function openPremiumModal() {
             resetModalSubmit();
@@ -1769,7 +3549,7 @@
             modalSubmit.innerText = "Unlock";
             modalSubmit.onclick = () => {
                 const code = document.getElementById('premium-code').value;
-                if(code === "ASY-710") {
+                if (code === "ASY-710") {
                     alert("Code accepted! (Note: Real video integration coming soon)");
                     closeModal();
                 } else {
@@ -1840,6 +3620,509 @@
                 closeModal();
             };
             modalOverlay.style.display = 'flex';
+        }
+
+        /* =============================================================
+           BELOW-THE-FOLD SCROLL CHOREOGRAPHY ENGINE (60FPS RAF)
+           ============================================================= */
+        let scrollVelocity = 0;
+        let lastScrollY = 0;
+        let scrollTicking = false;
+        let rotundaMouseX = 0;
+        let rotundaMouseY = 0;
+
+        function clamp(val, min, max) {
+            return Math.min(max, Math.max(min, val));
+        }
+
+        function getTrackProgress(el) {
+            if (!el) return 0;
+            const rect = el.getBoundingClientRect();
+            const scrollable = rect.height - window.innerHeight;
+            if (scrollable <= 1) return clamp((window.innerHeight - rect.top) / (window.innerHeight + rect.height), 0, 1);
+            return clamp(-rect.top / scrollable, 0, 1);
+        }
+
+        function updateScrollChoreography() {
+            scrollTicking = false;
+            const homePage = document.getElementById('home');
+            if (!homePage || !homePage.classList.contains('active')) return;
+
+            const scrollY = window.scrollY || window.pageYOffset;
+            scrollVelocity = clamp((scrollY - lastScrollY) * 0.35, -18, 18);
+            lastScrollY = scrollY;
+
+            const experience = document.getElementById('scrolltide-experience');
+            const rail = document.getElementById('scroll-rail');
+            const railFill = document.getElementById('rail-fill');
+            const topBar = document.getElementById('top-scroll-bar');
+            const canvas = document.getElementById('constellation-canvas');
+
+            if (experience) {
+                const startY = Math.max(120, experience.offsetTop - window.innerHeight * 0.45);
+                const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                const overallP = clamp((scrollY - startY) / Math.max(1, maxScroll - startY), 0, 1);
+
+                const entered = scrollY > startY;
+                if (rail) rail.classList.toggle('visible', entered);
+                if (topBar) {
+                    topBar.classList.toggle('visible', entered);
+                    topBar.style.width = `${overallP * 100}%`;
+                }
+                if (railFill) railFill.style.height = `${overallP * 100}%`;
+                if (canvas && !prefersReducedMotion) {
+                    canvas.style.opacity = entered ? String(clamp(0.25 + overallP * 0.65, 0, 0.85)) : '0';
+                }
+
+                /* Highlight active chapter in right rail */
+                const railNodes = document.querySelectorAll('.rail-node');
+                let activeId = 'st-ticker';
+                ['st-ticker', 'st-rotunda', 'st-vesper', 'st-chapters', 'st-finale'].forEach(id => {
+                    const sec = document.getElementById(id);
+                    if (sec && sec.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+                        activeId = id;
+                    }
+                });
+                railNodes.forEach(node => {
+                    node.classList.toggle('active', node.dataset.target === activeId);
+                });
+            }
+
+            if (prefersReducedMotion) return;
+
+            /* 1. ROTUNDA 3D PERSPECTIVE DECK */
+            const rotundaTrack = document.getElementById('st-rotunda');
+            const rotundaCards = document.querySelectorAll('#rotunda-stage .rotunda-card');
+            const rotundaCounter = document.getElementById('rotunda-counter');
+            if (rotundaTrack && rotundaCards.length) {
+                const p = getTrackProgress(rotundaTrack);
+                const total = rotundaCards.length;
+                const activeFloat = p * (total - 1);
+                const nearestIdx = Math.round(activeFloat);
+                const isMobile = window.innerWidth < 760;
+                const spreadX = isMobile ? 165 : 270;
+
+                if (rotundaCounter) {
+                    rotundaCounter.textContent = `${String(nearestIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+                }
+
+                rotundaCards.forEach((card, idx) => {
+                    const offset = idx - activeFloat;
+                    const absOff = Math.abs(offset);
+                    const tx = offset * spreadX;
+                    const tz = -absOff * (isMobile ? 150 : 210);
+                    const ry = clamp(-offset * 26, -62, 62);
+                    const scale = clamp(1 - absOff * 0.14, 0.56, 1.02);
+                    const opacity = clamp(1 - absOff * 0.42, 0, 1);
+
+                    let tiltX = 0;
+                    let tiltY = 0;
+                    if (absOff < 0.45) {
+                        tiltX = -rotundaMouseY * 7;
+                        tiltY = rotundaMouseX * 9;
+                    }
+
+                    card.style.transform = `translate3d(${tx}px, ${absOff * 12}px, ${tz}px) rotateY(${ry + tiltY}deg) rotateX(${tiltX}deg) scale(${scale})`;
+                    card.style.opacity = opacity.toFixed(3);
+                    card.style.zIndex = String(100 - Math.round(absOff * 10));
+                    card.style.pointerEvents = absOff < 1.35 ? 'auto' : 'none';
+                    card.classList.toggle('is-active', idx === nearestIdx);
+                });
+            }
+
+            /* 2. VESPER EXPLODED HARDWARE LAYERS */
+            const vesperTrack = document.getElementById('st-vesper');
+            const vesperStack = document.getElementById('vesper-stack');
+            const vesperLayers = document.querySelectorAll('#vesper-stack .vesper-layer');
+            const phaseLabel = document.getElementById('vesper-phase-label');
+            const pillRows = document.querySelectorAll('#vesper-layer-list .vesper-pill-row');
+
+            if (vesperTrack && vesperStack && vesperLayers.length) {
+                const p = getTrackProgress(vesperTrack);
+                /* Explode out 0->0.5, hold/inspect 0.5->0.72, reassemble 0.72->1.0 */
+                let spread = 0;
+                if (p < 0.48) {
+                    spread = p / 0.48;
+                } else if (p < 0.74) {
+                    spread = 1;
+                } else {
+                    spread = 1 - (p - 0.74) / 0.26;
+                }
+                spread = clamp(spread, 0, 1);
+
+                const rotX = 56 - spread * 10;
+                const rotZ = -34 + p * 76;
+                vesperStack.style.transform = `rotateX(${rotX}deg) rotateZ(${rotZ}deg)`;
+
+                const isMobile = window.innerWidth < 820;
+                const maxGap = isMobile ? 42 : 58;
+                vesperLayers.forEach((layer, idx) => {
+                    const centered = idx - 1.5;
+                    const zShift = centered * maxGap * spread;
+                    layer.style.transform = `translateZ(${zShift}px)`;
+                });
+
+                if (phaseLabel) {
+                    if (p < 0.16) phaseLabel.textContent = 'Phase 01 • Sealed Core';
+                    else if (p < 0.52) phaseLabel.textContent = 'Phase 02 • Z-Axis Separation';
+                    else if (p < 0.78) phaseLabel.textContent = 'Phase 03 • Layer Inspection';
+                    else phaseLabel.textContent = 'Phase 04 • Reassembled & Docked';
+                }
+
+                const litIdx = clamp(Math.floor(p * 4), 0, 3);
+                pillRows.forEach((row, i) => row.classList.toggle('lit', i === litIdx));
+            }
+        }
+
+        function initScrolltideEngine() {
+            /* Click handlers for Rotunda cards */
+            document.querySelectorAll('#rotunda-stage .rotunda-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const route = card.dataset.route;
+                    if (route) navigate(route);
+                });
+            });
+
+            /* Mouse tilt parallax for Rotunda */
+            const stage = document.getElementById('rotunda-stage');
+            if (stage && !prefersReducedMotion) {
+                stage.addEventListener('mousemove', e => {
+                    const rect = stage.getBoundingClientRect();
+                    rotundaMouseX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+                    rotundaMouseY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+                    if (!scrollTicking) {
+                        scrollTicking = true;
+                        requestAnimationFrame(updateScrollChoreography);
+                    }
+                });
+                stage.addEventListener('mouseleave', () => {
+                    rotundaMouseX = 0;
+                    rotundaMouseY = 0;
+                });
+            }
+
+            /* IntersectionObserver for alternating story chapters */
+            const chapters = document.querySelectorAll('[data-chapter]');
+            if ('IntersectionObserver' in window && !prefersReducedMotion) {
+                const obs = new IntersectionObserver(entries => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('in-view');
+                        }
+                    });
+                }, { threshold: 0.18 });
+                chapters.forEach(ch => obs.observe(ch));
+            } else {
+                chapters.forEach(ch => ch.classList.add('in-view'));
+            }
+
+            window.addEventListener('scroll', () => {
+                if (!scrollTicking) {
+                    scrollTicking = true;
+                    requestAnimationFrame(updateScrollChoreography);
+                }
+            }, { passive: true });
+
+            window.addEventListener('resize', () => {
+                requestAnimationFrame(updateScrollChoreography);
+            });
+
+            updateScrollChoreography();
+        }
+
+        /* =============================================================
+           INTERACTIVE CONSTELLATION PARTICLE CANVAS (GRANA INSPIRED)
+           ============================================================= */
+        let particleBurstTrigger = null;
+
+        function initConstellationCanvas() {
+            if (prefersReducedMotion) return;
+            const canvas = document.getElementById('constellation-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            const mouse = { x: -9999, y: -9999 };
+            const count = width < 640 ? 34 : 62;
+            const particles = [];
+
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * 0.35,
+                    vy: (Math.random() - 0.5) * 0.35,
+                    r: Math.random() * 1.6 + 0.7,
+                    hue: Math.random() > 0.35 ? '56, 189, 248' : '129, 140, 248'
+                });
+            }
+
+            particleBurstTrigger = () => {
+                const cx = width / 2;
+                const cy = height / 2;
+                particles.forEach(p => {
+                    const ang = Math.atan2(p.y - cy, p.x - cx);
+                    p.vx += Math.cos(ang) * 3.2;
+                    p.vy += Math.sin(ang) * 3.2;
+                });
+            };
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            window.addEventListener('mousemove', e => {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+            }, { passive: true });
+
+            window.addEventListener('mouseleave', () => {
+                mouse.x = -9999;
+                mouse.y = -9999;
+            });
+
+            function draw() {
+                const homeActive = document.getElementById('home')?.classList.contains('active');
+                if (homeActive && parseFloat(canvas.style.opacity || '0') > 0.02) {
+                    ctx.clearRect(0, 0, width, height);
+                    const overdrive = document.body.classList.contains('overdrive-active');
+                    const linkDist = overdrive ? 155 : 118;
+
+                    for (let i = 0; i < particles.length; i++) {
+                        const p = particles[i];
+                        p.x += p.vx;
+                        p.y += p.vy - scrollVelocity * 0.08;
+                        p.vx *= 0.992;
+                        p.vy *= 0.992;
+
+                        /* Keep subtle base drift */
+                        if (Math.abs(p.vx) < 0.08) p.vx += (Math.random() - 0.5) * 0.05;
+                        if (Math.abs(p.vy) < 0.08) p.vy += (Math.random() - 0.5) * 0.05;
+
+                        if (p.x < -10) p.x = width + 10;
+                        if (p.x > width + 10) p.x = -10;
+                        if (p.y < -10) p.y = height + 10;
+                        if (p.y > height + 10) p.y = -10;
+
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, overdrive ? p.r * 1.35 : p.r, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(${p.hue}, ${overdrive ? 0.85 : 0.55})`;
+                        ctx.fill();
+
+                        /* Link nearby particles */
+                        for (let j = i + 1; j < particles.length; j++) {
+                            const q = particles[j];
+                            const dx = p.x - q.x;
+                            const dy = p.y - q.y;
+                            const dist = Math.hypot(dx, dy);
+                            if (dist < linkDist) {
+                                const alpha = (1 - dist / linkDist) * (overdrive ? 0.34 : 0.16);
+                                ctx.beginPath();
+                                ctx.moveTo(p.x, p.y);
+                                ctx.lineTo(q.x, q.y);
+                                ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(3)})`;
+                                ctx.lineWidth = 0.8;
+                                ctx.stroke();
+                            }
+                        }
+
+                        /* Link to cursor */
+                        const md = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+                        if (md < 165) {
+                            const mAlpha = (1 - md / 165) * 0.42;
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(mouse.x, mouse.y);
+                            ctx.strokeStyle = `rgba(34, 211, 238, ${mAlpha.toFixed(3)})`;
+                            ctx.lineWidth = 1;
+                            ctx.stroke();
+                        }
+                    }
+                    scrollVelocity *= 0.9;
+                }
+                requestAnimationFrame(draw);
+            }
+            requestAnimationFrame(draw);
+        }
+
+        /* =============================================================
+           LIVE LOCAL CLOCK (OSCILLA INSPIRED)
+           ============================================================= */
+        function initLiveClock() {
+            const clockEl = document.getElementById('live-local-clock');
+            if (!clockEl) return;
+
+            function tick() {
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                });
+                let tz = '';
+                try {
+                    const parts = new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(now);
+                    const tzPart = parts.find(p => p.type === 'timeZoneName');
+                    if (tzPart) tz = ` ${tzPart.value}`;
+                } catch (e) { tz = ''; }
+                clockEl.textContent = `${timeStr}${tz}`;
+            }
+            tick();
+            setInterval(tick, 1000);
+        }
+
+        /* =============================================================
+           MICRO-INTERACTIONS: EQUALIZER, MAGNETIC CTAs, HOLD-TO-LAUNCH
+           ============================================================= */
+        function toggleEqualizer(btn) {
+            const isPlaying = btn.classList.toggle('playing');
+            btn.setAttribute('aria-pressed', String(isPlaying));
+            const label = btn.querySelector('.eq-label');
+            if (label) label.textContent = isPlaying ? 'Resonance Active' : 'Paused • Tap';
+        }
+
+        function initMagneticButtons() {
+            if (prefersReducedMotion || window.innerWidth < 768) return;
+            document.querySelectorAll('.magnetic-btn').forEach(btn => {
+                btn.addEventListener('mousemove', e => {
+                    const rect = btn.getBoundingClientRect();
+                    const x = (e.clientX - rect.left - rect.width / 2) * 0.22;
+                    const y = (e.clientY - rect.top - rect.height / 2) * 0.28;
+                    btn.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+                });
+                btn.addEventListener('mouseleave', () => {
+                    btn.style.transform = '';
+                });
+            });
+        }
+
+        function initHoldToLaunch() {
+            const btn = document.getElementById('hold-launch-btn');
+            const fill = document.getElementById('hold-fill');
+            const label = document.getElementById('hold-label');
+            if (!btn || !fill || !label) return;
+
+            let holdStart = 0;
+            let rafId = null;
+            let completed = false;
+            const holdDuration = 950;
+
+            function step(ts) {
+                const elapsed = ts - holdStart;
+                const pct = clamp(elapsed / holdDuration, 0, 1);
+                fill.style.width = `${pct * 100}%`;
+                if (pct >= 1) {
+                    completed = true;
+                    btn.classList.remove('charging');
+                    label.textContent = 'Launched!';
+                    if (particleBurstTrigger) particleBurstTrigger();
+                    setTimeout(() => {
+                        fill.style.width = '0%';
+                        label.textContent = 'Hold to Collaborate';
+                        openCollabModal();
+                    }, 220);
+                    return;
+                }
+                rafId = requestAnimationFrame(step);
+            }
+
+            function startHold(e) {
+                if (e.type === 'mousedown' && e.button !== 0) return;
+                completed = false;
+                holdStart = performance.now();
+                btn.classList.add('charging');
+                label.textContent = 'Charging...';
+                rafId = requestAnimationFrame(step);
+            }
+
+            function cancelHold() {
+                if (rafId) cancelAnimationFrame(rafId);
+                btn.classList.remove('charging');
+                if (!completed) {
+                    const elapsed = performance.now() - holdStart;
+                    fill.style.width = '0%';
+                    label.textContent = 'Hold to Collaborate';
+                    /* Also allow clean quick-click to open collab modal */
+                    if (elapsed > 20 && elapsed < 260) {
+                        openCollabModal();
+                    }
+                }
+            }
+
+            btn.addEventListener('mousedown', startHold);
+            btn.addEventListener('touchstart', startHold, { passive: true });
+            window.addEventListener('mouseup', () => { if (btn.classList.contains('charging')) cancelHold(); });
+            btn.addEventListener('touchend', cancelHold);
+            btn.addEventListener('touchcancel', cancelHold);
+        }
+
+        /* =============================================================
+           EASTER EGG: ARCSPHERE OVERDRIVE
+           (Konami Code / Triple-Click Footer Emblem / Press 'A')
+           ============================================================= */
+        let overdriveTimeout = null;
+
+        function triggerOverdrive(reason) {
+            const toast = document.getElementById('overdrive-toast');
+            document.body.classList.add('overdrive-active');
+            if (particleBurstTrigger) particleBurstTrigger();
+
+            if (toast) {
+                toast.querySelector('span').textContent = reason || 'ArcSphere Overdrive Engaged';
+                toast.classList.add('show');
+            }
+
+            clearTimeout(overdriveTimeout);
+            overdriveTimeout = setTimeout(() => {
+                document.body.classList.remove('overdrive-active');
+                if (toast) toast.classList.remove('show');
+            }, 4200);
+        }
+
+        function initEasterEggs() {
+            /* 1. Triple-click footer ArcSphere Studios emblem */
+            const emblem = document.getElementById('arcsphere-emblem');
+            if (emblem) {
+                let clicks = 0;
+                let clickTimer = null;
+                emblem.addEventListener('click', () => {
+                    clicks++;
+                    clearTimeout(clickTimer);
+                    if (clicks >= 3) {
+                        clicks = 0;
+                        triggerOverdrive('ArcSphere Overdrive • Emblem Unlocked');
+                    } else {
+                        clickTimer = setTimeout(() => { clicks = 0; }, 650);
+                    }
+                });
+            }
+
+            /* 2. Konami Code & 'A' key shortcut (ignored while typing in inputs) */
+            const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+            let kIndex = 0;
+
+            window.addEventListener('keydown', e => {
+                const tag = (document.activeElement && document.activeElement.tagName) || '';
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+                const expected = konami[kIndex];
+                if (e.key === expected || e.key.toLowerCase() === expected) {
+                    kIndex++;
+                    if (kIndex === konami.length) {
+                        kIndex = 0;
+                        triggerOverdrive('Konami Overdrive • ArcSphere Max');
+                        return;
+                    }
+                } else {
+                    kIndex = 0;
+                    if (e.key.toLowerCase() === 'a' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+                        triggerOverdrive('ArcSphere Overdrive Engaged');
+                    }
+                }
+            });
         }
     </script>
 </body>
